@@ -1,0 +1,8 @@
+# Lässt sich mit npm --prefix json install neu erzeugen.
+node_modules
+# Lässt sich mit npm --prefix json run build neu erzeugen.
+dist
+# Protokolle, falls npm abstürzt.
+*.log
+# Systemdateien von macOS.
+.DS_Store

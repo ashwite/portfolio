@@ -1,0 +1,1977 @@
+/* Ich halte das gesamte Design in dieser Datei. Eine Regel besteht aus einem Selektor
+   und Eigenschaften in geschweiften Klammern. Der Selektor wählt Elemente aus.
+   Die Eigenschaften bestimmen etwa Größe, Farbe und Abstand. Klassennamen beginnen
+   hier mit einem Punkt und verbinden die Regel mit className in meinen React-Dateien. */
+
+/* Meine Hauptschrift ist Outfit (The Outfit Project Authors, SIL Open Font License 1.1, Lizenz in assets/Outfit-OFL.txt).
+   Eine variable Datei deckt alle Stärken von 100 (Thin) bis 900 (Black) ab. Die OFL erlaubt, die Datei mit dem Lizenztext weiterzugeben. */
+@font-face {
+  font-family: "Outfit";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./assets/Outfit-Variable.ttf") format("truetype");
+}
+/* Ich halte oft genutzte Farben, Schriftgrößen und Abstände in CSS-Variablen fest. So kann ich sie an einer Stelle ändern. */
+:root {
+  /* Ich gebe den wiederkehrenden Abständen Namen. Eine Regel weiter unten liest sie mit var().
+     px sind CSS-Pixel. clamp(Mindestwert, Wunschwert, Höchstwert) lässt Größen mit dem
+     Fenster mitwachsen, begrenzt sie aber nach unten und oben. 1vw ist 1 % der Fensterbreite. */
+  --label-heading-gap: 8px;
+  --type-card-title: clamp(18px, 2vw, 24px);
+  --type-section-title: clamp(32px, 4.2vw, 52px);
+  /* Ich schreibe die Zeilenhöhe ohne Einheit. Der Browser multipliziert sie mit der
+     jeweiligen Schriftgröße, damit sich der Zeilenabstand mit dem Text vergrößert. */
+  --leading-copy: 1.65;
+  --leading-heading: 1.2;
+  --space-heading-copy: 10px;
+  --space-copy: 12px;
+  --space-group: clamp(20px, 3vw, 32px);
+  --space-section: calc(var(--space-group) * 2);
+  /* Ich nutze denselben Seitenabstand links und rechts für Menü, Inhalte und Fußzeile. */
+  --page-gutter: clamp(20px, 4vw, 56px);
+  color-scheme: light;
+}
+
+/* Mit * verwende ich dieselbe Größenberechnung für jedes Element. */
+* {
+  /* Ich rechne Innenabstand und Rahmen in die angegebene Breite und Höhe ein.
+     Eine Box mit 100 Pixeln Breite und 10 Pixeln Innenabstand pro Seite bleibt außen 100 Pixel breit. */
+  box-sizing: border-box;
+}
+
+html {
+  /* Ich lasse Sprünge zu Ankern normalerweise weich scrollen. */
+  scroll-behavior: smooth;
+  /* Ich lasse beim Anspringen eines Abschnitts oben 90 Pixel frei, damit das Ziel unter dem Kopfbereich sichtbar bleibt. */
+  scroll-padding-top: 90px;
+}
+
+body {
+  /* Ich entferne den Außenabstand, den viele Browser um den body setzen.
+     Dadurch reicht der Seitenhintergrund bis an alle Kanten des Fensters. */
+  margin: 0;
+  /* Ich übernehme die Schriftfarbe aus --text. Wenn sich die Variable ändert, passt sich diese Regel mit an. */
+  color: var(--text);
+}
+
+a {
+  /* Ich übernehme die Schriftfarbe des übergeordneten Elements. */
+  color: inherit;
+  /* Ich entferne die Textverzierung, bei Links also die übliche Unterstreichung. */
+  text-decoration: none;
+}
+
+button {
+  /* Ich übernehme die Schrifteinstellungen des übergeordneten Elements. */
+  font: inherit;
+}
+
+/* Ich verwende Flexbox für den Kopfbereich. display: flex stellt die Elemente nebeneinander, justify-content verteilt den freien Platz. */
+.site-header {
+  /* Ich stelle Logo und Schalter nebeneinander. Flexbox verwendet hier standardmäßig eine Zeile. */
+  display: flex;
+  /* Ich zentriere die Kinder in der Höhe. */
+  align-items: center;
+  /* Ich verteile den freien Platz zwischen den Kindern. Die äußeren Elemente stehen am Rand der Inhaltsfläche. */
+  justify-content: space-between;
+  /* Ich setze oben und unten keinen Innenabstand. Links und rechts lasse ich je 7,2 Prozent der Breite frei. */
+  padding: 0 var(--page-gutter);
+}
+
+.text-link {
+  /* Ich setze mit font-size die Schriftgröße. */
+  font-size: 12px;
+  /* Ich setze mit font-weight die Schriftstärke. */
+  font-weight: 700;
+}
+
+.text-link:hover {
+  /* Ich setze mit opacity die Deckkraft. */
+  opacity: 0.62;
+}
+
+.eyebrow {
+  font: 10px var(--font);
+  /* Ich setze mit letter-spacing den zusätzlichen Platz zwischen den Buchstaben. */
+  letter-spacing: 0.11em;
+  /* Ich übernehme die Schriftfarbe aus --muted. Wenn sich die Variable ändert, passt sich diese Regel mit an. */
+  color: var(--muted);
+  margin: 0 0 24px;
+}
+
+:root .eyebrow + :is(h1, h2, h3) {
+  /* Ich setze mit margin-block-start den Außenabstand an den angegebenen Seiten. */
+  margin-block-start: 0;
+}
+
+h1,
+h2,
+p {
+  /* Ich setze mit margin-top den Außenabstand an den angegebenen Seiten. */
+  margin-top: 0;
+}
+
+h1 {
+  /* Ich begrenze die Schriftgröße mit clamp(). Der erste und der letzte Wert sind die Unter- und Obergrenze, dazwischen ist der Wert flexibel. */
+  font-size: clamp(48.6px, 6.3vw, 82.8px);
+  /* Ich setze mit line-height die Höhe jeder Textzeile. */
+  line-height: 0.98;
+  margin: 0 0 25px;
+  font-weight: 600;
+}
+
+.button {
+  /* Ich setze mit padding den Innenabstand. */
+  padding: 14px 17px;
+  /* Ich setze mit font-size die Schriftgröße. */
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.text-link {
+  border-bottom: 1px solid var(--line);
+  /* Ich setze mit padding den Innenabstand. */
+  padding: 9px 0;
+}
+
+.section-wrap {
+  /* Ich setze mit padding-left den Innenabstand an den angegebenen Seiten. */
+  padding-left: 0;
+  /* Ich setze mit padding-right den Innenabstand an den angegebenen Seiten. */
+  padding-right: 0;
+}
+
+.work {
+  /* Ich setze mit padding-top den Innenabstand an den angegebenen Seiten. */
+  padding-top: 112px;
+  /* Ich setze mit padding-bottom den Innenabstand an den angegebenen Seiten. */
+  padding-bottom: 125px;
+}
+
+h2 {
+  /* Ich setze mit font-weight die Schriftstärke. */
+  font-weight: 500;
+  font-size: clamp(32.4px, 3.96vw, 51.3px);
+  line-height: 1.08;
+  margin: 0;
+}
+
+.skills {
+  /* Ich bringe die direkten Kinder in ein flexibles Layout und richte sie auf zwei Achsen aus. */
+  display: flex;
+  flex-wrap: wrap;
+  /* Ich setze mit gap den Abstand zwischen den Elementen. */
+  gap: 8px;
+}
+
+.footer-navigation {
+  /* Ich bringe die direkten Kinder in ein flexibles Layout und richte sie auf zwei Achsen aus. */
+  display: flex;
+  flex-wrap: wrap;
+  /* Ich setze mit align-items die Ausrichtung quer zur Hauptachse. */
+  align-items: center;
+  justify-content: center;
+  gap: 10px 20px;
+  font: 11px var(--font);
+}
+
+.footer-navigation a {
+  /* Ich übernehme die Schriftfarbe aus --muted. Wenn sich die Variable ändert, passt sich diese Regel mit an. */
+  color: var(--muted);
+}
+
+.footer-navigation a:hover {
+  /* Ich setze mit opacity die Deckkraft. */
+  opacity: 0.62;
+}
+
+.site-footer {
+  /* Ich übernehme die Schriftfarbe aus --muted. Wenn sich die Variable ändert, passt sich diese Regel mit an. */
+  color: var(--muted);
+  display: flex;
+}
+
+.inner-page {
+  /* Ich setze mit max-width die größte Breite. */
+  max-width: 1280px;
+  /* Ich setze mit margin den Außenabstand. */
+  margin: 0 auto;
+  padding: 92px var(--page-gutter) 120px;
+}
+
+.page-intro {
+  /* Ich setze mit max-width die größte Breite. */
+  max-width: 760px;
+  /* Ich setze mit margin-bottom den Außenabstand an den angegebenen Seiten. */
+  margin-bottom: 90px;
+}
+
+.page-intro .eyebrow {
+  /* Ich setze mit margin-bottom den Außenabstand an den angegebenen Seiten. */
+  margin-bottom: 22px;
+}
+
+.page-intro h1 {
+  /* Ich begrenze die Schriftgröße mit clamp(). Der erste und der letzte Wert sind die Unter- und Obergrenze, dazwischen ist der Wert flexibel. */
+  font-size: clamp(48.6px, 7.2vw, 82.8px);
+  /* Ich setze mit margin den Außenabstand. */
+  margin: 0 0 22px;
+}
+
+/* Ich begrenze die Breite einleitender Texte. line-height bestimmt den Abstand von einer Textzeile zur nächsten. */
+.page-lead {
+  /* Ich setze mit max-width die größte Breite. */
+  max-width: 560px;
+  /* Ich setze mit font-size die Schriftgröße. */
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--muted);
+  margin: 0;
+}
+
+.resume-section {
+  /* Ich setze mit margin den Außenabstand. */
+  margin: 0 0 76px;
+}
+
+.legal-content {
+  /* Ich setze mit max-width die größte Breite. */
+  max-width: 680px;
+}
+
+.legal-content h2 {
+  /* Ich setze mit font-size die Schriftgröße. */
+  font-size: 16.2px;
+  margin: 0 0 12px;
+}
+
+/* Ich mache den Fließtext im Datenschutz grau, damit die Überschriften hervorstechen. */
+.legal-content p {
+  color: var(--muted);
+}
+
+/* Ich greife bei der angegebenen maximalen Fensterbreite in das Layout ein. Außerhalb dieses Bereichs gelten die vorherigen Größen und Positionen. */
+@media (max-width: 800px) {
+  .site-header {
+    /* Ich setze mit padding den Innenabstand. */
+    padding: 0 var(--page-gutter);
+    /* Ich setze mit height die Höhe. */
+    height: 72px;
+  }
+  .section-wrap {
+    /* Ich setze mit padding-left den Innenabstand an den angegebenen Seiten. */
+    padding-left: 0;
+    /* Ich setze mit padding-right den Innenabstand an den angegebenen Seiten. */
+    padding-right: 0;
+  }
+
+  .site-footer {
+    /* Ich setze mit padding den Innenabstand. */
+    padding: 20px var(--page-gutter);
+  }
+  .inner-page {
+    /* Ich setze mit padding-top den Innenabstand an den angegebenen Seiten. */
+    padding-top: 72px;
+  }
+
+}
+
+/* Ich ändere bei höchstens 600 Pixeln Breite Maße und Anordnung für kleine Bildschirme. Die Regeln in @media gelten nur, wenn die Bedingung zutrifft. */
+/* Ich greife bei der angegebenen maximalen Fensterbreite in das Layout ein. Außerhalb dieses Bereichs gelten die vorherigen Größen und Positionen. */
+@media (max-width: 600px) {
+  .site-header {
+    /* Ich setze mit height die Höhe. */
+    height: 66px;
+  }
+  h1 {
+    /* Ich setze mit font-size die Schriftgröße. */
+    font-size: 54.9px;
+  }
+  .work {
+    /* Ich setze mit padding-top den Innenabstand an den angegebenen Seiten. */
+    padding-top: 77px;
+    /* Ich setze mit padding-bottom den Innenabstand an den angegebenen Seiten. */
+    padding-bottom: 84px;
+  }
+
+  .site-footer {
+    /* Ich bringe die direkten Kinder in ein flexibles Layout und richte sie auf zwei Achsen aus. */
+    display: flex;
+    /* Ich setze mit flex-direction die Richtung der Hauptachse. */
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 24px var(--page-gutter);
+  }
+
+  .inner-page {
+    /* Ich setze mit padding den Innenabstand. */
+    padding: 58px var(--page-gutter) 80px;
+  }
+  .page-intro {
+    /* Ich setze mit margin-bottom den Außenabstand an den angegebenen Seiten. */
+    margin-bottom: 60px;
+  }
+  .page-intro h1 {
+    /* Ich setze mit font-size die Schriftgröße. */
+    font-size: 49.5px;
+  }
+  .page-lead {
+    /* Ich setze mit font-size die Schriftgröße. */
+    font-size: 13px;
+  }
+  .resume-section {
+    /* Ich setze mit margin-bottom den Außenabstand an den angegebenen Seiten. */
+    margin-bottom: 55px;
+  }
+
+  .legal-content h2 {
+    /* Ich setze mit font-size die Schriftgröße. */
+    font-size: 14.4px;
+  }
+}
+
+/* Ich lege hier die Schwarz-Weiß-Farben für das vom Cybersigilism inspirierte Design fest. */
+/* Ich setze hier die späteren Grundwerte für die Schwarz-Weiß-Gestaltung. Bei gleicher Selektorstärke gewinnt für dieselbe Eigenschaft die weiter unten stehende Regel. */
+:root {
+  --bg: #fff;
+  --text: #161616;
+  --muted: #6b6b6b;
+  --line: #8a8a8a;
+}
+
+body {
+  /* Ich setze mit background-image das Bild oder den Verlauf im Hintergrund. */
+  background-image: none;
+}
+
+.button-dark {
+  /* Ich übernehme den Hintergrund aus --text. Wenn sich die Variable ändert, passt sich diese Regel mit an. */
+  background: var(--text);
+  /* Ich übernehme die Schriftfarbe aus --bg. Wenn sich die Variable ändert, passt sich diese Regel mit an. */
+  color: #fff;
+  text-shadow: none;
+  border: 1px solid var(--text);
+}
+
+.title-page {
+  /* Ich setze mit min-height die kleinste Höhe. */
+  min-height: 100svh;
+  /* Ich bringe die direkten Kinder in ein flexibles Layout und richte sie auf zwei Achsen aus. */
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+.title-page .site-header {
+  /* Ich setze mit width die Breite. */
+  width: 100%;
+  flex: none;
+}
+
+.title-footer {
+  /* Ich übernehme die Schriftfarbe aus --muted. Wenn sich die Variable ändert, passt sich diese Regel mit an. */
+  color: var(--muted);
+  display: flex;
+  font: 9px var(--font);
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.title-footer .footer-navigation a {
+  /* Ich setze mit margin-left den Außenabstand an den angegebenen Seiten. */
+  margin-left: 0;
+}
+
+.title-footer a {
+  /* Ich übernehme die Schriftfarbe aus --muted. Wenn sich die Variable ändert, passt sich diese Regel mit an. */
+  color: var(--muted);
+  border-bottom: 0;
+  /* Ich setze mit padding-bottom den Innenabstand an den angegebenen Seiten. */
+  padding-bottom: 0;
+}
+
+.projects-page {
+  /* Ich setze mit padding-top den Innenabstand an den angegebenen Seiten. */
+  padding-top: 88px;
+}
+
+/* Ich greife bei der angegebenen maximalen Fensterbreite in das Layout ein. Außerhalb dieses Bereichs gelten die vorherigen Größen und Positionen. */
+@media (max-width: 600px) {
+  .title-footer {
+    /* Ich setze mit padding den Innenabstand. */
+    padding: 13px var(--page-gutter);
+    /* Ich setze mit font-size die Schriftgröße. */
+    font-size: 7px;
+  }
+  /* Im Startseiten-Footer gebe ich der Navigation eine eigene ganze Zeile und setze sie ans Ende. */
+  .title-footer .footer-navigation {
+    flex-basis: 100%;
+    order: 3;
+  }
+
+  .title-footer a {
+    /* Ich setze mit margin-left den Außenabstand an den angegebenen Seiten. */
+    margin-left: auto;
+  }
+  .projects-page {
+    /* Ich setze mit padding-top den Innenabstand an den angegebenen Seiten. */
+    padding-top: 58px;
+  }
+}
+
+.start-page {
+  /* Ich setze mit width die Breite. */
+  width: 100%;
+  flex: 1;
+}
+
+.home-explore {
+  /* Ich setze mit margin den Außenabstand. */
+  margin: 0 auto;
+  padding: 120px 0 90px;
+  scroll-margin-top: 20px;
+}
+
+.home-explore {
+  --home-section-spacing: var(--space-group);
+  /* Ich setze mit max-width die größte Breite. */
+  max-width: 100%;
+  /* Ich lasse oben keinen Innenabstand: Den Platz unter dem Schriftzug bestimmt allein die Begrüßung. */
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.home-page-section {
+  /* Ich setze mit max-width die größte Breite. */
+  max-width: 1280px;
+  /* Ich setze mit margin den Außenabstand. */
+  margin: 0 auto;
+  padding: var(--home-section-spacing) var(--page-gutter);
+  scroll-margin-top: 30px;
+}
+
+.home-projects {
+  /* Ich lasse oben keinen Innenabstand: Die Begrüßung am Anfang des Abschnitts bringt ihren eigenen Abstand mit. */
+  padding-top: 0;
+  /* Ich setze mit padding-block-end den Innenabstand an den angegebenen Seiten. */
+  padding-block-end: calc(var(--space-section) + 80px);
+}
+
+/* Ich greife bei der angegebenen maximalen Fensterbreite in das Layout ein. Außerhalb dieses Bereichs gelten die vorherigen Größen und Positionen. */
+@media (max-width: 600px) {
+  .home-explore {
+    /* Ich setze mit padding den Innenabstand. */
+    padding: 0;
+  }
+
+}
+
+/* Ich gebe den Startseitenabschnitten gemeinsame Eigenschaften. Zusätzliche Klassen unterscheiden Projekte, Lebenslauf, Vorstellung und Kontakt. */
+.home-page-section {
+  /* Ich belasse das Element im Layout und mache es zum Bezugspunkt für absolut positionierte Kinder. */
+  position: relative;
+  /* Ich setze mit transition den zeitlichen Übergang bei einer Stiländerung. */
+  transition:
+    opacity 0.65s ease,
+    transform 0.65s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.scroll-reveal-ready .home-page-section {
+  /* Ich setze mit opacity die Deckkraft. */
+  opacity: 0;
+  /* Ich setze mit transform das Verschieben, Drehen oder Skalieren der gezeichneten Fläche. */
+  transform: translateY(28px);
+}
+
+.scroll-reveal-ready .home-page-section.is-visible {
+  /* Ich setze mit opacity die Deckkraft. */
+  opacity: 1;
+  /* Ich setze mit transform das Verschieben, Drehen oder Skalieren der gezeichneten Fläche. */
+  transform: translateY(0);
+}
+
+/* Steht die Bewegung still (data-motion="off", gesetzt vom o-Knopf oder beim ersten Besuch von „Bewegung reduzieren“ im System),
+   zeige ich die Abschnitte sofort ganz, ohne Hereingleiten. */
+html[data-motion="off"] .home-page-section {
+  transition: none;
+}
+html[data-motion="off"] .scroll-reveal-ready .home-page-section {
+  opacity: 1;
+  transform: none;
+}
+
+body::before {
+  /* Ich erzeuge eine leere zusätzliche Box, die ich als Form oder Hintergrund gestalten kann. */
+  content: "";
+  /* Ich positioniere das Element fest im Browserfenster, auch wenn die Seite scrollt. */
+  position: fixed;
+  z-index: 1000;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--text);
+  transform: scaleX(var(--page-progress, 0));
+  transform-origin: left center;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+/* Ich nutze die von React gesetzten Klassen, um sichtbare Inhalte einzublenden. */
+.scroll-item {
+  /* Ich setze mit opacity die Deckkraft. */
+  opacity: 0;
+  /* Ich setze mit translate die Verschiebung der gezeichneten Fläche. */
+  translate: 0 62px;
+  scale: 0.94;
+  rotate: var(--reveal-tilt, 2deg);
+  transition:
+    opacity 0.75s ease,
+    translate 0.75s cubic-bezier(0.15, 0.75, 0.25, 1),
+    scale 0.75s cubic-bezier(0.15, 0.75, 0.25, 1),
+    rotate 0.75s cubic-bezier(0.15, 0.75, 0.25, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.scroll-item.is-visible {
+  /* Ich setze mit opacity die Deckkraft. */
+  opacity: 1;
+  /* Ich setze mit translate die Verschiebung der gezeichneten Fläche. */
+  translate: 0 0;
+  scale: 1;
+  rotate: 0deg;
+}
+
+/* Steht die Bewegung still, verstecke ich den Fortschrittsbalken oben und zeige die Projektfetzen sofort an ihrem Platz. */
+html[data-motion="off"] body::before {
+  transform: none;
+  opacity: 0;
+}
+html[data-motion="off"] .scroll-item,
+html[data-motion="off"] .scroll-item.is-visible {
+  opacity: 1;
+  translate: none;
+  scale: none;
+  rotate: none;
+  transition: none;
+}
+
+/* Und ganz allgemein: Steht die Bewegung still, schalte ich auf der ganzen Seite alle CSS-Animationen und Übergänge aus.
+   *, ::before und ::after treffen jedes Element und seine Zusatzboxen. !important gewinnt gegen alle anderen Regeln. */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Ich lege meine Hauptschrift einmal als Variable fest. Alle Regeln holen sie mit var(--font). */
+:root {
+  --font: "Outfit", sans-serif;
+}
+
+body {
+  /* Ich übernehme die Schrift und ihre Ersatzschriften aus --font. Wenn sich die Variable ändert, passt sich diese Regel mit an. */
+  font-family: var(--font);
+}
+
+h1,
+h2,
+.legal-content h2 {
+  /* Ich übernehme die Schrift und ihre Ersatzschriften aus --font. Wenn sich die Variable ändert, passt sich diese Regel mit an. */
+  font-family: var(--font);
+  font-style: normal;
+  /* Ich setze mit text-transform die sichtbare Groß- oder Kleinschreibung. */
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.button,
+.text-link {
+  /* Ich übernehme die Schrift und ihre Ersatzschriften aus --font. Wenn sich die Variable ändert, passt sich diese Regel mit an. */
+  font-family: var(--font);
+  /* Ich setze mit text-transform die sichtbare Groß- oder Kleinschreibung. */
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.eyebrow,
+.title-footer,
+.lang-toggle {
+  /* Ich übernehme die Schrift und ihre Ersatzschriften aus --font. Wenn sich die Variable ändert, passt sich diese Regel mit an. */
+  font-family: var(--font);
+}
+
+.lang-toggle {
+  /* Ich ordne die Kinder flexibel an und lasse die Gruppe selbst in der Textzeile stehen. */
+  display: inline-flex;
+  /* Ich setze mit align-items die Ausrichtung quer zur Hauptachse. */
+  align-items: center;
+  gap: 7px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.lang-toggle span {
+  /* Ich setze mit transition den zeitlichen Übergang bei einer Stiländerung. */
+  transition:
+    color 0.2s,
+    opacity 0.2s;
+}
+
+.lang-toggle span.is-active {
+  /* Ich übernehme die Schriftfarbe aus --text. Wenn sich die Variable ändert, passt sich diese Regel mit an. */
+  color: var(--text);
+}
+
+.lang-toggle i {
+  font-style: normal;
+  /* Ich setze mit opacity die Deckkraft. */
+  opacity: 0.45;
+}
+
+/* Ich setze Knöpfe und Textlinks schlicht zurück: kein Rahmen, kein Hintergrund, kein Schatten, schwarze Schrift. */
+button,
+a.button,
+a.button:hover,
+a.button:active,
+a.text-link {
+  /* Ich setze mit padding den Innenabstand. */
+  padding: 8px 0;
+  /* Ich setze mit border die Rahmenlinie. */
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
+  text-decoration: none;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+}
+a.button:hover,
+a.button:focus-visible,
+a.text-link:hover,
+a.text-link:focus-visible,
+button:hover {
+  /* Ich setze mit text-decoration die Textverzierung. */
+  text-decoration: underline;
+}
+.lang-toggle span.is-active {
+  /* Ich setze mit font-weight die Schriftstärke. */
+  font-weight: 400;
+  /* Ich setze mit text-decoration die Textverzierung. */
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+}
+button:focus-visible,
+a.button:focus-visible {
+  /* Ich setze mit outline die Linie außerhalb des Rahmens. */
+  outline: 2px solid var(--text);
+  /* Ich setze mit outline-offset den Abstand der Außenlinie zum Element. */
+  outline-offset: 3px;
+}
+
+/* Ich zeige den Sprunglink beim Tastaturfokus, damit man die Navigation überspringen kann. */
+.skip-link {
+  /* Ich positioniere das Element fest im Browserfenster, auch wenn die Seite scrollt. */
+  position: fixed;
+  /* Ich setze mit top den Abstand zur oberen Kante. */
+  top: 8px;
+  left: 8px;
+  z-index: 1000;
+  padding: 12px;
+  background: var(--text);
+  color: #fff;
+  text-shadow: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  /* Ich setze mit transform das Verschieben, Drehen oder Skalieren der gezeichneten Fläche. */
+  transform: none;
+}
+:focus-visible {
+  /* Ich setze mit outline die Linie außerhalb des Rahmens. */
+  outline: 2px solid var(--text);
+  /* Ich setze mit outline-offset den Abstand der Außenlinie zum Element. */
+  outline-offset: 5px;
+}
+.project-detail {
+  /* Ich setze mit line-height die Höhe jeder Textzeile. */
+  line-height: 1.8;
+}
+
+.skills {
+  list-style: none;
+  /* Ich setze mit padding-left den Innenabstand an den angegebenen Seiten. */
+  padding-left: 0;
+}
+.skills li {
+  /* Ich setze mit padding den Innenabstand. */
+  padding: 10px 14px;
+  /* Ich setze mit border die Rahmenlinie. */
+  border: 1px solid var(--line);
+  font: 12px var(--font);
+}
+
+.home-projects .work {
+  /* Ich setze mit padding den Innenabstand. */
+  padding: 0;
+}
+
+/* Ich verwende hier gemeinsame Regeln für Schriftgrößen, Zeilenhöhen und Abstände im Portfolio. */
+.inner-page {
+  /* Ich übernehme den Innenabstand an den angegebenen Seiten aus --space-section. Wenn sich die Variable ändert, passt sich diese Regel mit an. */
+  padding-block: var(--space-section);
+}
+
+:root .eyebrow,
+.footer-navigation {
+  /* Ich übernehme die Schriftgröße aus --type-label. Wenn sich die Variable ändert, passt sich diese Regel mit an. */
+  font-size: var(--type-label);
+}
+
+:root .eyebrow:has(+ :is(h1, h2, h3)) {
+  /* Ich übernehme den Außenabstand an den angegebenen Seiten aus --label-heading-gap. Wenn sich die Variable ändert, passt sich diese Regel mit an. */
+  margin-block-end: var(--label-heading-gap);
+}
+
+:root .page-intro :is(h1, h2) {
+  /* Ich übernehme die Schriftgröße aus --type-section-title. Wenn sich die Variable ändert, passt sich diese Regel mit an. */
+  font-size: var(--type-section-title);
+  /* Ich setze mit line-height die Höhe jeder Textzeile. */
+  line-height: 1.1;
+  margin-block-end: var(--space-heading-copy);
+}
+
+.legal-content :is(h2, h3) {
+  /* Ich übernehme die Schriftgröße aus --type-card-title. Wenn sich die Variable ändert, passt sich diese Regel mit an. */
+  font-size: var(--type-card-title);
+  /* Ich übernehme die Höhe jeder Textzeile aus --leading-heading. Wenn sich die Variable ändert, passt sich diese Regel mit an. */
+  line-height: var(--leading-heading);
+}
+
+:root .page-lead,
+.legal-content p,
+.project-detail > p,
+.project-detail .resume-section li {
+  /* Ich übernehme die Schriftgröße aus --type-copy. Wenn sich die Variable ändert, passt sich diese Regel mit an. */
+  font-size: var(--type-copy);
+  /* Ich übernehme die Höhe jeder Textzeile aus --leading-copy. Wenn sich die Variable ändert, passt sich diese Regel mit an. */
+  line-height: var(--leading-copy);
+}
+
+/* Ich verwende gemeinsame Abstände für Einleitungen und Abschnittsüberschriften. Die Werte kommen aus meinen CSS-Variablen. */
+.page-intro {
+  /* Ich übernehme den Außenabstand an den angegebenen Seiten aus --space-group. Wenn sich die Variable ändert, passt sich diese Regel mit an. */
+  margin-block-end: var(--space-group);
+}
+
+.legal-content p,
+.project-detail > p {
+  /* Ich setze mit margin-block den Außenabstand an den angegebenen Seiten. */
+  margin-block: 0;
+}
+
+.legal-content p + p {
+  /* Ich übernehme den Außenabstand an den angegebenen Seiten aus --space-copy. Wenn sich die Variable ändert, passt sich diese Regel mit an. */
+  margin-block-start: var(--space-copy);
+}
+
+.legal-content :is(h2, h3) {
+  /* Ich setze mit margin-block den Außenabstand an den angegebenen Seiten. */
+  margin-block: 0 var(--space-heading-copy);
+}
+
+.legal-content :is(p, ul, ol) + :is(h2, h3),
+.project-detail > p + .resume-section {
+  /* Ich übernehme den Außenabstand an den angegebenen Seiten aus --space-group. Wenn sich die Variable ändert, passt sich diese Regel mit an. */
+  margin-block-start: var(--space-group);
+}
+
+.legal-content :is(li, dd) {
+  /* Ich übernehme die Höhe jeder Textzeile aus --leading-copy. Wenn sich die Variable ändert, passt sich diese Regel mit an. */
+  line-height: var(--leading-copy);
+}
+
+.resume-section {
+  /* Ich übernehme den Außenabstand an den angegebenen Seiten aus --space-group. Wenn sich die Variable ändert, passt sich diese Regel mit an. */
+  margin-block-end: var(--space-group);
+}
+
+/* ---------- Menü ---------- */
+
+/* Ich lasse den Header seine 82 px im Seitenfluss behalten, damit der Startbereich darunter gleich bleibt.
+   Das Menü selbst lasse ich fest (fixed) oben schweben, damit es beim Scrollen immer da ist.
+   Die leere Fläche um das Menü lässt Klicks durch, nur das Menü selbst reagiert. */
+.site-header {
+  position: relative;
+  z-index: 100;
+  height: 82px;
+  background: transparent;
+  pointer-events: none;
+}
+
+/* Ich halte das Menü schlicht: nur schwarzer Text oben rechts, ohne Fläche, Rahmen oder Hintergrund.
+   Mit fixed bleibt es beim Scrollen immer da. */
+.site-menu {
+  position: fixed;
+  top: 28px;
+  right: var(--page-gutter);
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px 24px;
+  font: calc(14px * var(--text-scale)) var(--font);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  /* Wird die Schrift mit + groß und das Fenster ist schmal, passt das Menü nicht mehr neben das Logo.
+     max-width hält links Platz für das Logo frei, flex-wrap lässt die Punkte dann in eine zweite Zeile rutschen,
+     justify-content: flex-end hält beide Zeilen rechtsbündig. Der erste Wert bei gap ist der Abstand zwischen den Zeilen. */
+  max-width: calc(100vw - 2 * var(--page-gutter) - 40px);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* Ich zeige die Menülinks schwarz und ohne Unterstrich. text-underline-offset rückt den Strich beim Hover etwas nach unten. */
+.site-menu a {
+  color: #000;
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+
+/* Beim Drüberfahren unterstreiche ich den Menülink. */
+.site-menu a:hover {
+  text-decoration: underline;
+}
+
+/* Ich setze den Punkt des gerade sichtbaren Abschnitts fett. */
+.site-menu a[aria-current] {
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  /* Auf schmalen Fenstern rücke ich das Menü etwas höher und die Punkte enger zusammen. */
+  .site-menu {
+    top: 20px;
+    gap: 6px 18px;
+    font-size: calc(13px * var(--text-scale));
+  }
+}
+
+/* ---------- Startbereich ---------- */
+
+/* Ich lasse den Startbereich das Fenster unter dem Menü (82px) füllen. Den Namen malt homepage/hero.tsx aus kleinen Buchstaben
+   auf die Zeichenfläche, die den ganzen Bereich bedeckt. Mit pan-y scrollt ein Wischen auf dem Handy trotzdem. */
+.title-main {
+  position: relative;
+  min-height: calc(100svh - 82px);
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+/* Ich lasse die Zeichenfläche den ganzen Startbereich bedecken und ziehe sie zusätzlich 82 px nach oben unter den Header.
+   So fliegen die Buchstaben beim Losgleiten über die gesamte Fläche. Der Header hat keinen Hintergrund und lässt Klicks durch,
+   deshalb sieht man die Buchstaben dort und kann sie auch dort anstoßen. */
+.name-canvas {
+  position: absolute;
+  top: -82px;
+  left: 0;
+  width: 100%;
+  height: calc(100% + 82px);
+  display: block;
+}
+
+/* Ich verstecke den Text unsichtbar, aber für Screenreader und Suchmaschinen lesbar. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Hintergrund: Raster ---------- */
+
+/* Weißer Hintergrund mit feinen grauen Linien. Wo sich die Linien kreuzen, sitzt ein kleines Plus,
+   die Linien setzen davor und danach kurz aus. Drei große Kästen passen nebeneinander in eine Zeile.
+   Ich zeichne eine einzige Kachel als SVG: Sie hat keine eigene Größe, darum bestimmt background-size,
+   wie groß sie wird. Die Linien laufen bis 100 % der Kachel, das Plus bleibt immer gleich klein.
+   Die Kreuzung liegt in der Kachel bei 16 px, background-position schiebt sie genau auf den Rand. */
+html {
+  --grid-cell: calc(100% / 3);
+  background-color: var(--bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cg stroke='rgb(232 232 232)' stroke-width='1'%3E%3Cline x1='32' y1='16.5' x2='100%25' y2='16.5'/%3E%3Cline x1='16.5' y1='32' x2='16.5' y2='100%25'/%3E%3C/g%3E%3Cpath d='M16.5 10v13M10 16.5h13' stroke='rgb(200 200 200)' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-size: var(--grid-cell) calc(100vw / 4.5);
+  background-position: -16px -16px;
+}
+
+/* Ich mache den body durchsichtig. Sonst wäre er weiß gefüllt und würde das Raster auf html verdecken. */
+body {
+  background: transparent;
+}
+
+/* ---------- Projektfenster ---------- */
+
+/* Ich verteile die Projektbilder frei in dieser Fläche. Ihre Plätze kommen aus windowSpots in homepage/projects.tsx. */
+.project-windows {
+  position: relative;
+  /* Ich messe die Bilder in Prozent dieser Fläche. max-width hält sie gleich groß, auch wenn die Seite breiter wird. */
+  max-width: 700px;
+  margin-inline: auto;
+  height: 410px;
+  margin-top: 40px;
+}
+
+/* Ab dem vierten Projekt brauche ich eine zweite Reihe und mache die Fläche höher. */
+.project-windows[data-rows="2"] {
+  height: 780px;
+}
+
+/* Ich zeige jedes Projekt nur als sein Bild, ohne Rahmen und Schatten. Das Raster mit einer Spalte hält das Bild in der Breite seines Platzes. */
+.project-window {
+  position: absolute;
+  display: grid;
+  /* Ich halte die Spalte so breit wie den Platz aus homepage/projects.tsx, damit nichts das Bild breiter drückt. */
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  color: #fff;
+  text-decoration: none;
+  transition: translate 0.25s ease;
+}
+
+/* Beim Zeigen oder Ansteuern mit der Tastatur hole ich ein Bild nach vorne, es bleibt aber an seinem Platz. */
+.project-window:hover,
+.project-window:focus-visible {
+  z-index: 5;
+}
+
+/* Ich mache die Poster ziehbar. touch-action: none sagt dem Browser, dass ein Finger hier nicht die Seite scrollt,
+   sondern das Poster bewegt. */
+.project-window {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Ein Poster, das gerade gezogen wird, lege ich ganz nach oben und zeige die greifende Hand. */
+.project-window.is-dragging {
+  z-index: 6;
+  cursor: grabbing;
+}
+
+/* Ich lege Bild und Gewebe in dieselbe Rasterzelle, damit das Gewebe genau über dem Bild liegt. */
+.project-image,
+.project-window::after {
+  grid-area: 1 / 1;
+}
+
+/* Ich lege eine leichte Stoffstruktur über das Bild. Das Musterstück erzeugt homepage/projects.tsx (fabricTile).
+   overlay hellt und dunkelt die Fäden kräftig ab, die Farben des Bildes bleiben. */
+.project-window::after {
+  content: "";
+  place-self: stretch;
+  background: var(--fabric);
+  mix-blend-mode: overlay;
+  opacity: var(--fabric-strength);
+  pointer-events: none;
+}
+
+/* Meine Projektbilder sind etwa 2:3. So bleibt ihr Rand fast ganz sichtbar; object-fit: cover füllt die Fläche
+   trotzdem ganz und schneidet kleine Abweichungen oben und unten gleichmäßig ab. */
+.project-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+}
+
+/* Ich lege den Hinweis mittig hinter die Poster. Er gehört zur Fläche, nicht zu einem Poster,
+   und bleibt darum stehen, wenn man die Poster verschiebt. */
+/* Meine Namensblase: schwarz mit weißer Schrift, rechts unter der ruhenden Maus. homepage/projects.tsx setzt die Lage per translate.
+   Ich lasse sie aus der Ecke an der Maus herauswachsen, und sie fängt selbst keine Klicks ab. */
+.project-bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1000;
+  margin: 18px 0 0 14px;
+  padding: 0.5em 1em;
+  border-radius: 999px;
+  background: #000;
+  color: #fff;
+  font: 300 clamp(16px, 1.5vw, 21px) / 1 var(--font);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.8;
+  transform-origin: 0 0;
+  transition: opacity 0.15s, scale 0.15s ease-out;
+}
+
+/* Sobald homepage/projects.tsx die Klasse is-shown setzt, blende ich die Blase ein und lasse sie auf ihre Größe wachsen. */
+.project-bubble.is-shown {
+  opacity: 1;
+  scale: 1;
+}
+
+.project-windows-hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  /* Der Satz ist lang. Mit etwas Abstand an den Seiten lasse ich ihn in kurze, gut lesbare Zeilen umbrechen. */
+  padding: 0 6%;
+  /* Ich nehme 300, das ist Outfit Light. */
+  font: 300 calc(clamp(18px, 2vw, 27px) * var(--text-scale)) / 1.2 var(--font);
+  color: #9a9a9a;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Auf schmalen Bildschirmen stehen die Fenster untereinander, abwechselnd nach links und rechts versetzt
+   und leicht überlappend. Die Plätze aus homepage/projects.tsx überschreibe ich dafür mit !important. */
+@media (max-width: 700px) {
+  /* Auf dem Handy lasse ich die Fläche so hoch werden, wie die Poster untereinander brauchen. */
+  .project-windows,
+  .project-windows[data-rows="2"] {
+    height: auto;
+  }
+
+  /* Hier stelle ich die Poster untereinander statt frei verteilt. !important überschreibt die Plätze aus homepage/projects.tsx. */
+  .project-window {
+    position: relative;
+    left: auto !important;
+    top: auto !important;
+    width: 70% !important;
+  }
+
+  /* Ich lasse die Poster leicht überlappen. */
+  .project-window + .project-window {
+    margin-top: -10px;
+  }
+
+  /* Jedes zweite Poster schiebe ich nach rechts, damit es wie ein Zickzack aussieht. */
+  .project-window:nth-child(even) {
+    margin-left: auto;
+  }
+
+  /* Hier lasse ich die Poster fast die ganze Breite füllen. Senkrecht wischen scrollt darum weiter die Seite,
+     seitlich wischen zieht das Poster. */
+  .project-window {
+    touch-action: pan-y;
+  }
+}
+
+/* ---------- Projekte ohne Bewegung ---------- */
+
+/* Steht die Bewegung still, kann man die Fetzen nicht wegziehen. Darum mache ich die Fläche breiter und höher
+   und lasse den Text oben in der Mitte frei: Die Fetzen liegen links, rechts und darunter (Plätze aus stillSpots in homepage/projects.tsx).
+   Das gilt nur ab 701 px Breite, darunter stehen die Fetzen sowieso untereinander. */
+@media (min-width: 701px) {
+  html[data-motion="off"] .project-windows {
+    max-width: 1000px;
+    height: 830px;
+  }
+
+  /* Ich setze den Text in die mittleren 40 % der Breite und in die obere Hälfte, genau zwischen den linken und rechten Fetzen. */
+  html[data-motion="off"] .project-windows-hint {
+    inset: 0 30% auto;
+    height: 420px;
+    padding: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  /* Auf schmalen Fenstern stelle ich den Text ohne Bewegung einfach über die Fetzen, statt dahinter. */
+  html[data-motion="off"] .project-windows-hint {
+    position: static;
+    padding-bottom: 32px;
+  }
+}
+
+/* Ohne Ziehen zeige ich über den Fetzen die normale Zeigehand eines Links, und ein Finger scrollt wieder ganz normal die Seite. */
+html[data-motion="off"] .project-window {
+  cursor: pointer;
+  touch-action: auto;
+}
+
+/* ---------- Seidenstoff für die Projektfenster ---------- */
+
+/* Ich lege die Zeichenfläche hinter die echten Fenster, und sie nimmt keine Klicks an. Größe und Lage setzt homepage/projects.tsx. */
+.silk-canvas {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Sobald der Stoff gezeichnet ist, mache ich die echten Fenster unsichtbar. Sie bleiben aber klickbar
+   und für Screenreader lesbar. Mit der Tastatur angesteuert zeige ich das echte Fenster samt Fokusrahmen. */
+.silk-on .project-window {
+  opacity: 0;
+}
+
+/* Steuert man ein Poster mit der Tastatur an, zeige ich das echte Fenster wieder, damit man den Fokus sieht. */
+.silk-on .project-window:focus-visible {
+  opacity: 1;
+}
+
+/* ---------- Begrüßung auf der Startseite ---------- */
+
+/* Meine Begrüßung ist ein kurzer Absatz zwischen Schriftzug und Projekten: groß und schwarz, damit er allein in der Mitte trägt.
+   Ich stelle den Block mittig, der Text ist linksbündig. */
+.home-hello {
+  /* Mit min() mache ich den Absatz höchstens 32 Zeichen breit, aber nie breiter als 90 % des Fensters. Beim Vergrößern um 5 % bleibt er so im Bild. */
+  max-width: min(32em, 90vw);
+  margin: 0 auto;
+  padding: 0 24px;
+  font-size: calc(clamp(20px, 2.3vw, 30px) * var(--text-scale));
+  font-weight: 400;
+  line-height: 1.45;
+  color: #000;
+  text-align: left;
+}
+
+/* Auf der Startseite lasse ich die Szene der Begrüßung den Abstand zu den Projekten übernehmen. */
+.home-projects .project-windows {
+  margin-top: 0;
+}
+
+/* ---------- Szenen beim Scrollen auf der Startseite ---------- */
+
+/* shared/effects.tsx setzt --focus je Szene zwischen 0 (weg) und 1 (in der Mitte). Ohne Skript oder bei reduzierter
+   Bewegung fehlt der Wert, dann nehme ich 1, und alles bleibt sichtbar. */
+.start-page .title-main,
+.home-hello-scene,
+.home-projects .project-windows,
+.skills-stage,
+.home-about-scene {
+  opacity: var(--focus, 1);
+}
+
+/* ---------- Über mich: Text färbt sich beim Scrollen ---------- */
+
+/* Ich mache die Strecke eine Fensterhöhe plus --reveal-scroll Prozent hoch. Darin klebt die Szene (sticky) fest,
+   während homepage/about.tsx die Wörter nacheinander von grau zu schwarz färbt. */
+.about-track {
+  height: calc((var(--reveal-scroll) + 100) * 1svh);
+}
+
+/* Ich lasse die Szene beim Scrollen oben kleben (sticky), eine Fensterhöhe groß, und setze den Text in die Mitte. */
+.home-about-scene {
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  height: 100svh;
+}
+
+.about-reveal {
+  /* Ich halte den Text schmal genug, damit links und rechts Platz für die Umlaufbahn der Hobbys bleibt. */
+  max-width: min(24em, 90vw);
+  margin: 0 auto;
+  padding: 0 24px;
+  font: 400 calc(clamp(20px, 2.3vw, 30px) * var(--text-scale)) / 1.45 var(--font);
+  color: rgb(215 215 215);
+}
+
+/* Ohne Bewegung lasse ich die lange Strecke weg, und der Text ist sofort schwarz. */
+.about-track.is-static {
+  height: auto;
+}
+
+/* Ohne Bewegung lasse ich die Szene normal mitscrollen. relative statt static, damit die Hobbys (position: absolute)
+   sich weiter an dieser Szene ausrichten und nicht an einem Element weiter oben auf der Seite. */
+.is-static .home-about-scene {
+  position: relative;
+  min-height: 100svh;
+  height: auto;
+}
+
+/* Ohne Bewegung zeige ich alle Wörter gleich schwarz. */
+.is-static .about-word {
+  color: #000;
+}
+
+/* ---------- Über mich: Hobbys auf der Umlaufbahn ---------- */
+
+/* Das äußere Element trägt bei mir die Lage auf der Bahn (translate, von homepage/about.tsx) und das Auftauchen beim Scrollen.
+   Das innere trägt Look, Schräglage, Hover und die Deckkraft hinter dem Text (--orbit-fade). */
+.orbit-item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+}
+
+/* Ich halte die Hobbys schlicht: grauer Text in der Seitenschrift, dünn und leicht gesperrt, wie die anderen Nebentexte. */
+.orbit-label {
+  display: block;
+  padding: 6px 4px;
+  font: 300 calc(clamp(15px, 1.3vw, 19px) * var(--text-scale)) / 1 var(--font);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: #9a9a9a;
+  opacity: var(--orbit-fade, 1);
+  transition: color 0.25s;
+}
+
+/* Ich mache das Wort zum Bezugspunkt für seinen Smiley. */
+.orbit-label {
+  position: relative;
+}
+
+/* Liegt der Zeiger drauf, hält das Hobby an (homepage/about.tsx), und ich färbe es schwarz. */
+.orbit-item:hover .orbit-label {
+  color: #000;
+}
+
+/* Ich lasse den Smiley klein und unsichtbar rechts neben dem Wort warten. Beim Drüberfahren ploppt es auf:
+   Die Kurve cubic-bezier(.34, 1.56, .64, 1) schießt kurz über das Ziel hinaus und federt zurück. */
+.orbit-emoji {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  margin-left: 6px;
+  font-weight: 400;
+  opacity: 0;
+  translate: -6px -50%;
+  scale: 0.3;
+  rotate: -20deg;
+  pointer-events: none;
+  transition: opacity 0.2s, translate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), scale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), rotate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Beim Drüberfahren lasse ich den Smiley auftauchen: sichtbar, gerade und in voller Größe. */
+.orbit-item:hover .orbit-emoji {
+  opacity: 1;
+  translate: 0 -50%;
+  scale: 1;
+  rotate: 0deg;
+}
+
+/* ---------- Kontakt ---------- */
+
+/* Ich mache den Kontakt fast eine ganze Fensterhöhe hoch, damit das Menü beim Scrollen „Kontakt“ hervorheben kann, bevor der Footer kommt.
+   Den Inhalt setze ich oben links. */
+.home-contact {
+  display: flex;
+  min-height: 85svh;
+  padding: 14svh var(--page-gutter) 6svh;
+}
+
+/* Ich teile den Bereich in drei Zeilen: oben „Say hi,“ und die E-Mail, die letzte Zeile nimmt den Rest der Höhe.
+   Darin setze ich die Socials ganz unten rechts. */
+.contact {
+  flex: 1;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+}
+
+/* Das Kritzel-Blatt und die Socials teilen sich bei mir die letzte Zeile: das Blatt in der Mitte, die Socials unten rechts. */
+.doodle-spot,
+.contact-socials {
+  grid-row: 3;
+  grid-column: 1;
+}
+
+/* Ich mache „Say hi,“ grau und dünn, etwas größer als normaler Text. */
+.contact-label {
+  margin: 0 0 0.4em;
+  color: #8a8a8a;
+  font: 300 clamp(16px, 1.5vw, 21px) var(--font);
+  letter-spacing: 0.01em;
+}
+
+/* Ich lege die Blase „Kopiert!“ in diesen Kasten, damit sie sich nach ihm ausrichtet. */
+.contact-mail {
+  position: relative;
+}
+
+/* Ich mache die Adresse riesig und kräftig (500 = Outfit Medium). overflow-wrap: anywhere bricht sie auf dem Handy notfalls mitten im Wort um. */
+.contact-address {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #000;
+  font: 500 clamp(28px, 6.4vw, 92px) / 1.15 var(--font);
+  letter-spacing: -0.02em;
+  text-align: left;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  cursor: copy;
+}
+
+/* Mit der Tastatur angesteuert zeige ich um die E-Mail einen dünnen schwarzen Rahmen mit Abstand. */
+.contact-address:focus-visible {
+  outline: 1px solid #000;
+  outline-offset: 6px;
+}
+
+/* Mein kleiner Satz unter der E-Mail, grau wie „Say hi,“. */
+.contact-note {
+  margin: 0.5em 0 0;
+  color: #8a8a8a;
+  font: 300 clamp(16px, 1.5vw, 21px) var(--font);
+  letter-spacing: 0.01em;
+}
+
+/* Ich blende die Vorschau mit „Flieger teilen“ weich ein. */
+.doodle-share {
+  animation: doodle-share-in 0.3s ease-out;
+}
+
+@keyframes doodle-share-in {
+  /* Die Vorschau startet unsichtbar und 6 px tiefer und gleitet dann an ihren Platz. */
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+/* Ich mache die Socials etwas kräftiger als das Menü (500 = Outfit Medium). */
+.contact-socials {
+  font: 500 15px var(--font);
+  align-self: end;
+  justify-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px 28px;
+  padding-top: 10svh;
+}
+
+/* Ich zeige meine Profile schwarz und ohne Unterstrich. */
+.contact-socials a {
+  color: #000;
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+
+/* Beim Drüberfahren unterstreiche ich ein Profil. */
+.contact-socials a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Kontakt: Doodle-Papierflieger ---------- */
+
+.doodle-spot {
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  margin: 6svh 0 9svh;
+}
+
+/* Mein Blatt ist ein selbst erzeugtes Papier (assets/paper.jpg, das Bild setzt homepage/contact.tsx), schräg hingelegt.
+   Ich lege mehrere Schatten übereinander: einen harten direkt am Rand, einen weichen darunter und einen breiten,
+   der das Blatt etwas über dem Tisch schweben lässt. */
+.doodle-paper {
+  position: relative;
+  width: min(380px, 82vw);
+  aspect-ratio: 3 / 2;
+  background: #f4f4f2 center / cover;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.14),
+    0 6px 14px rgb(0 0 0 / 0.1),
+    0 22px 40px -14px rgb(0 0 0 / 0.22);
+  rotate: -2deg;
+}
+
+/* Ich setze Licht von links oben: eine sanfte Aufhellung oben links und Abdunklung unten rechts. */
+.doodle-paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.35), transparent 45%, rgb(0 0 0 / 0.06));
+  pointer-events: none;
+}
+
+/* Mit touch-action: none sorge ich dafür, dass der Finger zeichnet statt die Seite zu scrollen. */
+.doodle-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* Ich lege den Hinweis über das ganze Blatt und setze ihn in die Mitte. */
+.doodle-hint {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: #9d9d9d;
+  font: 400 clamp(20px, 2vw, 26px) / 1 var(--font);
+  pointer-events: none;
+}
+
+/* Ich setze die Knöpfe unter dem Blatt nebeneinander. */
+.doodle-actions {
+  display: flex;
+  gap: 24px;
+}
+
+/* Ich lasse die Knöpfe aussehen wie die Socials. Solange nichts gezeichnet ist, sind sie grau und nicht klickbar. */
+.doodle-actions button {
+  padding: 0;
+  font: 500 14px var(--font);
+  text-underline-offset: 4px;
+}
+
+/* Solange nichts gezeichnet ist, mache ich die Knöpfe grau und nicht klickbar. */
+.doodle-actions button:disabled {
+  color: #b0b0b0;
+  text-decoration: none;
+  cursor: default;
+}
+
+/* Meine Vorschau des letzten Fliegers mit dem Knopf zum Teilen. */
+.doodle-share {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Ich zeige den Flieger klein mit einem weichen Schatten. */
+.doodle-share img {
+  height: 44px;
+  width: auto;
+  filter: drop-shadow(0 4px 4px rgb(0 0 0 / 0.15));
+}
+
+/* Ich gestalte den Teilen-Knopf wie einen schlichten Textlink. */
+.doodle-share button {
+  padding: 0;
+  font: 500 14px var(--font);
+  text-underline-offset: 4px;
+}
+
+/* Ich lege die 3D-Bühne beim Falten und Fliegen über das ganze Fenster und blende sie sonst aus. */
+.doodle-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: none;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+/* ---------- Kenntnisse: Wort-Tunnel ---------- */
+
+/* Ich mache die Strecke so hoch, dass jedes Wort --scroll-per-word Prozent der Fensterhöhe zum Heranfliegen bekommt.
+   Darin klebt die Bühne (sticky) eine Fensterhöhe groß fest, während man scrollt. */
+.skills-track {
+  height: calc((var(--skill-count) * var(--scroll-per-word) + 100) * 1svh);
+}
+
+.skills-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  /* Große Wörter dürfen bei mir über den Rand fliegen, ohne dass die Seite seitlich scrollt. */
+  overflow: hidden;
+}
+
+/* Ich lege die Wörter alle übereinander auf die Bühne. homepage/skills.tsx verschiebt sie dann einzeln. */
+.skills-words {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* homepage/skills.tsx setzt Schriftgröße, Verschiebung, Farbe und Deckkraft jedes Worts beim Scrollen. Ich stelle hier nur die Grundform ein. */
+.skill-word {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  font: 300 56px / 1 var(--font);
+  white-space: nowrap;
+  color: #000;
+}
+
+/* Bei reduzierter Bewegung lasse ich Strecke und Flug weg, und die Wörter stehen ruhig nebeneinander. */
+.skills-track.is-static {
+  height: auto;
+}
+
+/* Ohne Bewegung lasse ich die Bühne normal mitscrollen. */
+.is-static .skills-stage {
+  position: static;
+  height: auto;
+  padding: 20svh 24px;
+}
+
+/* Ohne Bewegung stelle ich die Wörter als Wolke nebeneinander in die Mitte. */
+.is-static .skills-words {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4em 1.2em;
+  max-width: 34em;
+  margin: 0 auto;
+}
+
+/* Ohne Bewegung zeige ich jedes Wort in normaler Größe an seinem Platz. */
+.is-static .skill-word {
+  position: static;
+  translate: none;
+  font-size: calc(clamp(20px, 2.4vw, 30px) * var(--text-scale));
+}
+
+/* Ich gebe der Begrüßung eine ganze Fensterhöhe. So steht sie beim Scrollen eine Weile allein in der Mitte. */
+.home-hello-scene {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+}
+
+/* Ich lasse scale mit dem Scrollen wachsen und schrumpfen, die Werte kommen aus shared/effects.tsx. */
+.home-hello {
+  scale: var(--hello-scale, 1);
+}
+
+/* ---------- Lebenslauf: Handgezeichnet markiert ---------- */
+
+/* Ich zeige den Lebenslauf als ruhige Liste: links die Zeit, rechts Station und Ort. Viel Abstand, damit die Pfeile Platz haben. */
+.cv-doodles {
+  width: min(36em, 90vw);
+  margin: 0 auto;
+  padding: 16svh 0;
+  list-style: none;
+  font: 300 calc(clamp(14px, 1.15vw, 16px) * var(--text-scale)) / 1.35 var(--font);
+}
+
+/* Jede Station ist eine Zeile mit zwei Spalten: links die Zeit, rechts Titel und Ort. */
+.cv-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 5.5em 1fr;
+  gap: 1.2em;
+}
+
+/* Zwischen den Stationen lasse ich viel Platz für die Pfeile. */
+.cv-row + .cv-row {
+  margin-top: 14svh;
+}
+
+/* Ich mache die Zeit grau. */
+.cv-period {
+  color: #8a8a8a;
+}
+
+/* Ich mache den Titel groß und dünn, mit enger Zeilenhöhe. */
+.cv-title {
+  margin: 0;
+  font-size: calc(clamp(19px, 2.1vw, 28px) * var(--text-scale));
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+/* Ich gebe etwas mehr Abstand nach oben, damit die Striche unter dem Titel nicht in den Ort ragen. */
+.cv-place {
+  margin: 0.9em 0 0;
+  color: #6f6f6f;
+}
+
+/* Ich mache den Titel zum Bezugsrahmen für seine Kritzelei. */
+.cv-mark {
+  position: relative;
+  /* Mit inline-block wird ein zweizeiliger Titel ein einziger Kasten, um den die Kritzelei passt. */
+  display: inline-block;
+}
+
+/* Alle meine Kritzeleien: schwarzer Filzstift, runde Enden. non-scaling-stroke hält den Strich gleich dick,
+   egal wie stark die Form gedehnt wird. --draw (0 bis 1) kommt aus homepage/cv.tsx; ohne Skript ist alles fertig gezeichnet. */
+.cv-doodle,
+.cv-star,
+.cv-arrow {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.cv-doodles path {
+  fill: none;
+  stroke: #000;
+  stroke-width: 2.2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  /* --len ist die Länge des Strichs in px (homepage/cv.tsx). Ohne Messung lasse ich das Strichmuster weg, dann ist alles sichtbar. */
+  /* Ich mache die Lücke etwas länger als den Strich, sonst bliebe am Ende ein Punkt (runde Kappe) stehen. */
+  stroke-dasharray: var(--len, none) calc(var(--len, 0px) + 10px);
+  stroke-dashoffset: calc(var(--len, 0px) * (1 - var(--draw, 1)));
+}
+
+/* Ich lege die Lage jeder Kritzelei rund um den Titel fest. */
+.cv-doodle-circle {
+  inset: -0.35em -0.45em -0.3em -0.5em;
+  width: calc(100% + 0.95em);
+  height: calc(100% + 0.65em);
+}
+
+/* Wellen, Zickzack und Doppelstrich ziehe ich direkt unter den Titel, über seine ganze Breite. */
+.cv-doodle-wave,
+.cv-doodle-zigzag,
+.cv-doodle-double {
+  left: 0;
+  top: 100%;
+  width: 100%;
+  height: 0.32em;
+}
+
+/* Den Doppelstrich mache ich etwas höher, damit beide Striche Platz haben. */
+.cv-doodle-double {
+  height: 0.4em;
+}
+
+/* Ich lasse den Stern neben „Heute“ erst zeichnen, wenn der Strich darunter fast fertig ist. */
+/* Ich hänge ihn an die obere rechte Ecke des Titels, damit er auch auf dem Handy nie über den Rand ragt. */
+.cv-star {
+  top: -0.45em;
+  right: -0.85em;
+  width: 0.7em;
+  height: 0.7em;
+}
+
+/* Ich lasse den Stern erst ab 60 % von --draw zeichnen, dann zweieinhalbmal so schnell. */
+.cv-star path {
+  stroke-dashoffset: calc(var(--len, 0px) * (1 - clamp(0, (var(--draw, 1) - 0.6) * 2.5, 1)));
+}
+
+/* Ich hänge den Pfeil zur nächsten Station unter den Ort und lasse ihn in der zweiten Hälfte zeichnen. */
+.cv-arrow {
+  left: calc(5.5em + 1.2em + 0.6em);
+  top: calc(100% + 1.5svh);
+  width: 1.6em;
+  height: 11svh;
+}
+
+/* Ich zeichne den Pfeil etwas dünner und lasse ihn erst ab der Hälfte von --draw erscheinen. */
+.cv-arrow path {
+  stroke-width: 1.6px;
+  stroke-dashoffset: calc(var(--len, 0px) * (1 - clamp(0, (var(--draw, 1) - 0.5) * 2, 1)));
+}
+
+@media (max-width: 520px) {
+  /* Auf schmalen Fenstern stelle ich Zeit und Titel untereinander statt nebeneinander. */
+  .cv-row {
+    grid-template-columns: 1fr;
+    gap: 0.2em;
+  }
+
+  /* Den Pfeil rücke ich dann nach links unter die Zeit. */
+  .cv-arrow {
+    left: 0.6em;
+  }
+
+  /* Den Stern rücke ich etwas nach innen, damit er nicht über den Rand ragt. */
+  .cv-star {
+    right: -0.2em;
+    top: -0.75em;
+  }
+}
+
+/* ---------- Footer: links bündig, ganz unten, dünn ---------- */
+
+/* Ich stelle diese Regeln ganz ans Ende, damit sie die älteren Footer-Regeln weiter oben überschreiben.
+   margin-top: auto schiebt den Footer an das Ende der Seite, falls sie kürzer als das Fenster ist. */
+.title-footer,
+.site-footer {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px 20px;
+  min-height: 0;
+  margin-top: auto;
+  padding: 18px var(--page-gutter);
+  /* Rechts halte ich zusätzlich 80 px frei, denn dort steht immer die feste Leiste mit –, + und o.
+     Wird das Fenster schmal, bricht ein Link lieber in die nächste Zeile um, als unter der Leiste zu verschwinden. */
+  padding-right: calc(var(--page-gutter) + 80px * var(--text-scale));
+  text-align: left;
+}
+
+/* Ich setze die Footer-Links linksbündig. */
+.title-footer .footer-navigation,
+.site-footer .footer-navigation {
+  justify-content: flex-start;
+}
+
+/* Ich mache die Footer-Links dünn und ohne Abstand links. */
+.title-footer a,
+.footer-navigation a {
+  margin-left: 0;
+  font-weight: 300;
+}
+
+/* Ich setze den Sprachschalter DE/EN ins Menü oben rechts, er übernimmt dessen Schrift.
+   Die gewählte Sprache mache ich schwarz und unterstrichen, die andere grau. */
+.site-menu .lang-toggle {
+  gap: 4px;
+  padding: 0;
+  font: inherit;
+  color: #8a8a8a;
+}
+
+/* Ich mache die gewählte Sprache schwarz. */
+.site-menu .lang-toggle span.is-active {
+  color: #000;
+  font-weight: 400;
+}
+
+/* Mein Schalter für den dunklen Modus ist nur ein kleiner runder Punkt rechts neben DE/EN.
+   border-radius: 50% macht aus dem Quadrat einen Kreis. Im dunklen Modus wird er durch die Umkehrung unten von selbst weiß. */
+.site-menu .theme-toggle {
+  width: calc(10px * var(--text-scale));
+  height: calc(10px * var(--text-scale));
+  padding: 0;
+  border-radius: 50%;
+  background: #000;
+  cursor: pointer;
+}
+
+/* Beim Drüberfahren vergrößere ich den Punkt ein kleines bisschen, damit man merkt, dass man ihn anklicken kann. */
+.site-menu .theme-toggle:hover {
+  scale: 1.25;
+}
+
+/* ---------- Leiste unten rechts ---------- */
+
+/* Ich setze meine zweite Leiste mit fixed unten rechts fest, als Gegenstück zum Menü oben.
+   Sie hat denselben Abstand zum Rand (28 px und der Seitenrand) und dieselbe Schrift, damit beide zusammengehören.
+   z-index 100 hält sie über allen Inhalten, genau wie den Header. */
+.corner-bar {
+  position: fixed;
+  right: var(--page-gutter);
+  bottom: 28px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font: calc(14px * var(--text-scale)) var(--font);
+}
+
+/* Ich mache die Knöpfe zu schlichtem schwarzem Text, ohne Fläche und Rahmen. font: inherit übernimmt die Schrift der Leiste. */
+.corner-bar button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #000;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Ist die kleinste oder größte Schrift erreicht, mache ich den Knopf grau und nicht mehr anklickbar. */
+.corner-bar button:disabled {
+  color: #8a8a8a;
+  cursor: default;
+}
+
+/* Beim Drüberfahren unterstreiche ich den Knopf, wie die Menülinks oben. */
+.corner-bar button:hover:enabled {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 600px) {
+  /* Auf schmalen Fenstern rücke ich die Leiste wie das Menü etwas näher an den Rand. */
+  .corner-bar {
+    bottom: 20px;
+    font-size: calc(13px * var(--text-scale));
+  }
+}
+
+/* ---------- Dunkler Modus ---------- */
+
+/* Für den dunklen Modus drehe ich die ganze Seite mit filter: invert(1) um: Weiß wird Schwarz, Schwarz wird Weiß, Grau bleibt Grau.
+   Weil meine Seite fast nur aus Schwarz, Weiß und Grau besteht, brauche ich so keine zweite Farbliste.
+   Der Vorteil: Auch alles, was ich per JavaScript auf Zeichenflächen male (die Buchstaben von ashwite, die Doodles), dreht sich mit.
+   Auf dem html-Element bricht der Filter position: fixed nicht, deshalb bleiben Menü und Logo oben stehen. */
+html[data-theme="dark"] {
+  filter: invert(1);
+  color-scheme: dark;
+}
+
+/* Fotos und Papier sollen echt aussehen und nicht wie ein Negativ. Darum drehe ich sie ein zweites Mal um, dann sind sie wieder normal:
+   die Projektbilder, die 3D-Projektfenster, das Papier zum Zeichnen, die Bühne für den Papierflieger und seine Vorschau. */
+html[data-theme="dark"] :is(.project-image, .silk-canvas, .doodle-paper, .doodle-stage) {
+  filter: invert(1);
+}
+
+/* Die Flieger-Vorschau hat schon einen Schatten als filter. Ich schreibe ihn hier noch mal dazu, sonst würde invert(1) ihn ersetzen. */
+html[data-theme="dark"] .doodle-share img {
+  filter: invert(1) drop-shadow(0 4px 4px rgb(0 0 0 / 0.15));
+}
+
+/* Ich setze © und Jahr vor die Links, genauso dünn und grau. */
+.footer-copy {
+  color: var(--muted);
+  font-weight: 300;
+}
+
+/* Ich setze mein Logo (den gerasterten Hasen) fest ganz links oben, auf eine Linie mit dem Menü rechts. */
+.site-logo {
+  position: fixed;
+  top: 16px;
+  left: var(--page-gutter);
+  z-index: 100;
+  display: block;
+  pointer-events: auto;
+  transition: opacity 0.2s;
+}
+
+/* Ich zeige das Logo 46 px hoch, die Breite passt sich an. */
+.site-logo img {
+  display: block;
+  height: 46px;
+  width: auto;
+}
+
+/* Beim Drüberfahren mache ich das Logo etwas blasser. */
+.site-logo:hover {
+  opacity: 0.6;
+}
+
+@media (max-width: 600px) {
+  /* Auf dem Handy rücke ich das Logo etwas höher. */
+  .site-logo {
+    top: 10px;
+  }
+
+  /* Und mache es kleiner. */
+  .site-logo img {
+    height: 38px;
+  }
+}
+
+/* ---------- Schrift etwas größer ---------- */
+
+/* Ich mache Menü, Footer, Links und den normalen Text etwas größer, damit sie besser lesbar sind.
+   Der Block steht am Ende, damit er die älteren Größen weiter oben überschreibt. */
+:root {
+  /* --text-scale ist der Faktor, mit dem die Knöpfe – und + unten rechts die normale Schrift kleiner oder größer machen (1 = normal).
+     Ich multipliziere den normalen Text, das Menü oben, den Footer und die Leiste unten rechts damit.
+     Die E-Mail, Überschriften und ashwite haben eigene feste Größen ohne diesen Faktor und bleiben deshalb gleich. shared/corner.tsx setzt den Wert am html-Element. */
+  --text-scale: 1;
+  --type-copy: calc(clamp(15px, 1.4vw, 17.5px) * var(--text-scale));
+  --type-label: calc(clamp(11px, 1vw, 13px) * var(--text-scale));
+}
+
+/* Ich setze die normale Schriftgröße auf 17 px, mal dem Faktor von – und +. */
+body {
+  font-size: calc(17px * var(--text-scale));
+}
+
+/* Die Menülinks mache ich 15 px groß. */
+.site-menu a {
+  font-size: calc(15px * var(--text-scale));
+}
+
+/* Den Sprachschalter 12,5 px. */
+.site-menu .lang-toggle {
+  font-size: calc(12.5px * var(--text-scale));
+}
+
+/* Footer, seine Links und das Jahr 12,5 px. */
+.title-footer,
+.title-footer a,
+.title-footer .footer-navigation,
+.footer-copy {
+  font-size: calc(12.5px * var(--text-scale));
+}
+
+/* „Say hi,“ und den Satz unter der E-Mail 17,5 px. */
+.contact-label,
+.contact-note {
+  font-size: calc(17.5px * var(--text-scale));
+}
+
+/* Meine Profile 17 px. */
+.contact-socials a {
+  font-size: calc(17px * var(--text-scale));
+}
+
+/* Die Knöpfe unter dem Blatt 15 px. */
+.doodle-spot button {
+  font-size: calc(15px * var(--text-scale));
+}
+
+/* Zeit und Ort im Lebenslauf 15,5 px. */
+.cv-row .cv-period,
+.cv-row .cv-place {
+  font-size: calc(15.5px * var(--text-scale));
+}
+
+@media (max-width: 600px) {
+  /* Auf dem Handy mache ich die Menülinks 14 px groß, damit Logo und Menü nebeneinander passen. */
+  .site-menu a {
+    font-size: calc(14px * var(--text-scale));
+  }
+}
+
+/* ---------- Baustelle ---------- */
+
+/* Ich lasse die Baustellen-Seite das Fenster zwischen Header (82 px) und Footer füllen,
+   damit der Satz genau in der Mitte des Bildschirms steht. Das Raster im Hintergrund kommt wie überall von html. */
+.construction-page {
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - 82px - 64px);
+  padding: 0 var(--page-gutter);
+}
+
+/* Ich mache den Satz groß und schwarz, zentriert und höchstens etwa 20 Zeichen breit, damit er schön umbricht. */
+.construction-text {
+  max-width: 20ch;
+  margin: 0;
+  color: #000;
+  font: 400 clamp(32px, 5vw, 72px) / 1.1 var(--font);
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+/* ---------- Alles klein ---------- */
+
+/* Ich finde Großbuchstaben uncool: Auf der ganzen Seite wird jeder Text klein angezeigt.
+   !important, damit auch Überschriften und Knöpfe mit eigener Schreibweise mitmachen. Im Quelltext bleibt alles normal geschrieben. */
+*,
+*::before,
+*::after {
+  text-transform: lowercase !important;
+}

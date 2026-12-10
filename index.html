@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- Ich starte die Seite auf Deutsch. React setzt später die gewählte Sprache. -->
+<html lang="de">
+  <head>
+    <!-- Ich lege die Zeichenkodierung fest. Die Viewport-Angabe passt die Breite an das Gerät an. -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ffffff" />
+    <!-- Ich färbe die Seite sofort weiß, noch bevor das Stylesheet geladen ist. So blitzt beim Neuladen keine andere Farbe auf. -->
+    <style>html { background: #fff; }</style>
+    <!-- Ich setze den hellen oder dunklen Modus, die Schriftgröße und die Bewegung schon hier, bevor React startet. Sonst würde die Seite beim Neuladen kurz hell aufblitzen.
+         Ich nehme die gespeicherte Wahl aus localStorage. Gibt es noch keine, richte ich mich nach der Einstellung des Geräts. -->
+    <script>
+      const theme = localStorage.getItem("theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.theme = theme;
+      // Genauso setze ich die gespeicherte Schriftgröße von – und + gleich am Anfang, damit der Text beim Laden nicht springt.
+      const textScale = localStorage.getItem("textScale");
+      if (textScale) document.documentElement.style.setProperty("--text-scale", textScale);
+      // Und ich setze, ob die Bewegung stillsteht: meine gespeicherte Wahl, sonst die Einstellung „Bewegung reduzieren“ des Geräts.
+      const motion = localStorage.getItem("motion") ?? (matchMedia("(prefers-reduced-motion: reduce)").matches ? "off" : "on");
+      document.documentElement.dataset.motion = motion;
+    </script>
+    <!-- Ich hinterlege eine Kurzbeschreibung für Vorschauen und Suchmaschinen. -->
+    <meta
+      name="description"
+      content="Hannah Bäuerle — Portfolio, Projekte und Ausbildung in der Anwendungsentwicklung."
+    />
+    <!-- Ich zeige kein eigenes Symbol im Browser-Tab. Mit data:, verhindere ich, dass der Browser nach /favicon.ico fragt. -->
+    <link rel="icon" href="data:," />
+    <!-- Ich setze den Seitentitel, der beim Laden im Tab steht. Danach tauscht shared/effects.tsx ihn je nach Seite aus. -->
+    <title>Hannah Bäuerle — Portfolio</title>
+  </head>
+  <body>
+    <!-- Ich gebe React einen leeren Bereich für die Website. Das Modul darunter lädt den Einstieg aus pages/start.tsx. -->
+    <div id="root"></div>
+    <script type="module" src="/pages/start.tsx"></script>
+  </body>
+</html>

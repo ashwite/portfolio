@@ -1,0 +1,46 @@
+# Ich baue die Seite bei jedem Push auf main und veröffentliche sie auf GitHub Pages.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: json/package-lock.json
+      - run: npm --prefix json ci
+      - run: npm --prefix json run build
+      # GitHub Pages kennt meine React-Routen nicht. Mit 404.html liefert es bei /portfolio/impressum trotzdem die App aus.
+      - run: cp dist/index.html dist/404.html
+      # Die OFL verlangt, dass der Lizenztext mit der Schriftdatei mitkommt. Ich lege ihn neben die Schrift im Build.
+      - run: cp assets/Outfit-OFL.txt dist/assets/Outfit-OFL.txt
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
