@@ -12,6 +12,8 @@ export const reactPortfolio: Project = {
     "Das Portfolio verbindet mein eigenes Design mit React und TypeScript. Wiederverwendbare Komponenten, typisierte Daten und React Router trennen Inhalte, Darstellung und Navigation.",
   status: "in arbeit",
   technologies: ["React", "TypeScript", "HTML", "CSS"],
+  githubLink: "https://github.com/ashwite/portfolio",
+  liveLink: "https://ashwite.github.io/portfolio/",
   lessonsLearned: [
     "Seiten mit React Router verbinden.",
     "Inhalte über typisierte Daten und Props darstellen.",
