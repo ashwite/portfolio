@@ -11,7 +11,7 @@ export const brainly: Project = {
   longDescription:
     "Aus meinem Sudoku-Spiel habe ich eine Rätselsammlung mit drei Spielen entwickelt. Beim Lösen sammelst du in allen drei Spielen Erfahrungspunkte (XP) für ein gemeinsames Level. Du kannst einen Charakter auswählen oder ein eigenes Bild verwenden und deinen Levelstand als PNG teilen. XP und Einstellungen bleiben lokal im Browser gespeichert. Mit einem Konto kannst du Spielstände und XP zusätzlich online sichern und laden.",
   status: "gemacht",
-  technologies: ["HTML", "CSS", "JavaScript", "localStorage", "Clerk"],
+  technologies: ["HTML", "CSS", "JavaScript", "localStorage"],
   githubLink: "https://github.com/ashwite/brainly",
   liveLink: "https://ashwite.github.io/brainly/",
   lessonsLearned: [
