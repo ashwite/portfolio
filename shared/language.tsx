@@ -42,7 +42,30 @@ const translations: Record<string, string> = {
   "RECHTLICHE ANGABEN": "LEGAL INFORMATION",
   Impressum: "Legal notice",
   Datenschutz: "Privacy policy",
-  "Hier kommt bald mehr.": "More coming soon.",
+  "GO DEEPER · AUF EINEN BLICK": "GO DEEPER · AT A GLANCE",
+  "Auszubildende Fachinformatikerin für Anwendungsentwicklung in Stuttgart, mit Erfahrung im Grafikdesign.":
+    "Apprentice IT specialist in application development in Stuttgart, with a background in graphic design.",
+  "Ich mache eine Ausbildung zur Fachinformatikerin für Anwendungsentwicklung und verbinde Programmierung mit Gestaltung. Mein Schwerpunkt liegt auf interaktiven Weboberflächen, die technisch sauber umgesetzt sind und visuell überzeugen.":
+    "I am training as an IT specialist in application development and combine programming with design. My focus is on interactive web interfaces that are technically sound and visually convincing.",
+  "Ich arbeite strukturiert und lösungsorientiert. Auch wenn eine Idee anfangs noch vage ist, entwickle ich daraus ein passendes Design und setze es technisch um.":
+    "I work in a structured, solution-oriented way. Even when an idea is still vague at first, I develop a fitting design from it and implement it technically.",
+  Schwerpunkte: "Focus areas",
+  Webentwicklung: "Web development",
+  "Responsive Websites und Web-Apps mit HTML, CSS, JavaScript und React.":
+    "Responsive websites and web apps with HTML, CSS, JavaScript and React.",
+  Anwendungsentwicklung: "Application development",
+  "Programmlogik in Java, Datenbanken mit SQL und Versionsverwaltung mit Git.":
+    "Program logic in Java, databases with SQL and version control with Git.",
+  Gestaltung: "Design",
+  "Grafikdesign, Layout und Typografie, vom ersten Entwurf bis zur fertigen Oberfläche.":
+    "Graphic design, layout and typography, from the first draft to the finished interface.",
+  Werdegang: "Background",
+  "in Arbeit": "in progress",
+  Interessen: "Interests",
+  "Kunst und Museen, Anime und Studio Ghibli, Sport und Zeit an der frischen Luft.":
+    "Art and museums, anime and Studio Ghibli, sports and time outdoors.",
+  Kontaktdaten: "Contact",
+  "E-Mail": "Email",
   "diese abteilung wird gerade bearbeitet, aber freu dich auf neue updates! <3":
     "this section is under construction, but look forward to new updates! <3",
   Kontakt: "Say hi",

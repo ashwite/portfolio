@@ -8,7 +8,7 @@ import { usePreferences, translate, T } from "../shared/language";
 // ---------- Kontakt ----------
 
 // Meine Kontaktdaten. Einen leeren Eintrag ("") lasse ich auf der Seite einfach weg.
-const contact = {
+export const contact = {
   email: "awite@mail.de",
   github: "https://github.com/ashwite",
   gitlab: "https://gitlab.com/ashwite",
