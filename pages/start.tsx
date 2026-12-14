@@ -15,6 +15,7 @@ import { StartPage } from "../homepage/home";
 import { Construction } from "./construction";
 import { Imprint } from "./imprint";
 import { Privacy } from "./privacy";
+import { ProjectDetail } from "./project";
 
 // Ich setze jede Seite in denselben Rahmen: Effekte, Sprunglink, Menü, Inhalt und Footer.
 // Großgeschriebene Namen wie Header stehen in JSX für eigene React-Komponenten.
@@ -36,15 +37,15 @@ function App() {
                 replace ersetzt dabei den Eintrag im Verlauf, damit der Zurück-Knopf nicht wieder auf die alte Adresse führt. */}
             <Route path="/projekte" element={<Navigate to="/#seiten-projektfetzen" replace />} />
             <Route path="/person" element={<Navigate to="/#seiten-ueber-mich" replace />} />
-            {/* Impressum und Datenschutz sind fertig und haben eigene Seiten. */}
+            {/* Impressum, Datenschutz und die Projektseiten sind fertig und haben eigene Seiten. */}
             <Route path="/impressum" element={<main className="inner-page"><Imprint /></main>} />
             <Route path="/datenschutz" element={<main className="inner-page"><Privacy /></main>} />
-            {/* Meine Baustellen-Seite. Solange ich go deeper und die Projektseiten überarbeite,
-                leite ich deren Adressen mit Navigate hierher um. Die fertigen Seiten liegen schon in pages/.
+            <Route path="/projekte/:id" element={<main className="inner-page"><ProjectDetail /></main>} />
+            {/* Meine Baustellen-Seite. Solange ich go deeper überarbeite,
+                leite ich seine Adresse mit Navigate hierher um. Die fertige Seite liegt schon in pages/.
                 Ist eine Seite fertig, tausche ich ihre Navigate-Zeile wieder gegen die Seite aus, z. B.
                 <Route path="/impressum" element={<main className="inner-page"><Imprint /></main>} /> mit import { Imprint } from "./imprint". */}
             <Route path="/construction" element={<main className="construction-page"><Construction /></main>} />
-            <Route path="/projekte/:id" element={<Navigate to="/construction" replace />} />
             <Route path="/go-deeper" element={<Navigate to="/construction" replace />} />
             {/* Der Stern * fängt alle anderen Adressen ab und zeigt die Startseite. */}
             <Route path="*" element={<StartPage />} />

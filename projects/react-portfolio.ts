@@ -19,7 +19,6 @@ export const reactPortfolio: Project = {
     "Inhalte über typisierte Daten und Props darstellen.",
     "Suche und Filter mit State umsetzen.",
   ],
-  visual: "portfolio",
   image: reactPortfolioImage,
   category: "WEBENTWICKLUNG",
 };
