@@ -12,6 +12,16 @@
   font-display: swap;
   src: url("./assets/Outfit-Variable.ttf") format("truetype");
 }
+
+/* Nur der Titel auf der mori-Projektseite steht in der Pixelschrift Bitcount Grid Double, wie in mori selbst
+   (The Bitcount Project Authors, Petr van Blokland, SIL Open Font License 1.1, Lizenz in assets/BitcountGridDouble-OFL.txt). */
+@font-face {
+  font-family: "Bitcount Grid Double";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./assets/BitcountGridDouble-Variable.ttf") format("truetype");
+}
 /* Ich halte oft genutzte Farben, Schriftgrößen und Abstände in CSS-Variablen fest. So kann ich sie an einer Stelle ändern. */
 :root {
   /* Ich gebe den wiederkehrenden Abständen Namen. Eine Regel weiter unten liest sie mit var().
@@ -715,6 +725,21 @@ a.button:focus-visible {
 .project-detail {
   /* Ich setze mit line-height die Höhe jeder Textzeile. */
   line-height: 1.8;
+}
+
+/* Ich gebe den Abschnittsüberschriften (Technologien, Was ich gelernt habe) dieselbe Größe wie Kartentitel. */
+.project-detail .resume-section h2 {
+  font-size: var(--type-card-title);
+  line-height: var(--leading-heading);
+  margin-block: 0 var(--space-heading-copy);
+}
+
+/* Ich lege die Links nebeneinander. Wird es zu eng, rutschen sie mit flex-wrap in die nächste Zeile. */
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
 }
 
 .skills {
@@ -1964,6 +1989,412 @@ body {
   font: 400 clamp(32px, 5vw, 72px) / 1.1 var(--font);
   letter-spacing: -0.02em;
   text-align: center;
+}
+
+/* ---------- Projektseite mori ---------- */
+
+/* Die Seite von mori (pages/mori.tsx) ist aufgebaut wie meine anderen Projektseiten und lehnt sich nur an den Stil von mori an.
+   Außerhalb des Fensters bleibt alles schwarz-weiß wie im Portfolio. Farbe und Glas gibt es nur im Fenster. */
+
+/* Die mori-Seite sieht im hellen und im dunklen Modus gleich aus: dunkler Wasser-Hintergrund mit weißer Schrift.
+   Darum drehe ich sie im hellen Modus genauso um wie das Portfolio im dunklen Modus. :has(.mori-layout) trifft html nur,
+   solange diese Seite offen ist. Alle Regeln mit „html[data-theme="dark"]“ für mori gelten deshalb auch hier. */
+html:has(.mori-layout) {
+  filter: invert(1);
+  color-scheme: dark;
+}
+
+/* Titel und Links stehen in den mittleren Spalten über beide Zeilen und senkrecht mittig (align-self: center).
+   z-index hebt sie wie die Karten über die Spirale. */
+.mori-head {
+  position: relative;
+  z-index: 1;
+  grid-column: 4 / 10;
+  grid-row: 1 / 3;
+  align-self: center;
+  text-align: center;
+}
+
+/* Der Titel steht in der Pixelschrift von mori. :root davor macht die Regel stärker als die allgemeinen Regeln für Überschriften. */
+:root .mori-head .mori-title {
+  margin: 0;
+  font: 500 clamp(64px, 13vw, 160px) / 1 "Bitcount Grid Double", var(--font);
+  letter-spacing: 0;
+}
+
+/* Der Titel ist weiß und steht auf dem farbigen Hintergrund der Seite (siehe .mori-spiral). url(#mori-water) verbiegt die Schrift
+   wie unter Wasser. Ein weicher dunkler Petrol-Schatten hebt das Weiß vom Hintergrund und von den Bildern ab. */
+.mori-title > span {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.06em 0.08em;
+  color: #fff;
+  filter: url(#mori-water) drop-shadow(0 6px 22px rgb(11 60 70 / 0.45)) drop-shadow(0 1px 2px rgb(11 60 70 / 0.35));
+}
+
+/* Im dunklen Modus dreht das Portfolio alle Farben um. Damit der Titel weiß bleibt, drehe ich ihn am Ende selbst um.
+   Der Schatten wird dabei mit umgedreht, darum steht hier seine Gegenfarbe (255 minus jeder Wert). Am Ende ist er wieder Petrol. */
+:is(html[data-theme="dark"], html:has(.mori-layout)) .mori-title > span {
+  filter: url(#mori-water) drop-shadow(0 6px 22px rgb(244 195 185 / 0.45)) drop-shadow(0 1px 2px rgb(244 195 185 / 0.35))
+    invert(1);
+}
+
+/* Das Funkeln: kleine weiße Sterne liegen über dem Titel. Jeder Stern ist ein Quadrat, das clip-path zu einem
+   vierzackigen Stern zuschneidet. Lage, Größe und Verzögerung kommen als Variablen aus pages/mori.tsx. */
+.mori-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mori-sparkles i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--size);
+  height: var(--size);
+  translate: -50% -50%;
+  background: #fff;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  opacity: 0.85;
+  animation: mori-twinkle 2.8s ease-in-out var(--delay) infinite both;
+}
+
+/* Ein Stern wächst aus dem Nichts, dreht sich ein Stück und verschwindet wieder. Steht im Portfolio die Bewegung still,
+   läuft keine Animation. Dann bleiben die Sterne ruhig mit opacity 0.85 stehen. */
+@keyframes mori-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    scale: 0.2;
+    rotate: 0deg;
+  }
+  50% {
+    opacity: 1;
+    scale: 1;
+    rotate: 45deg;
+  }
+}
+
+/* Das SVG enthält nur den Filter und braucht selbst keinen Platz. */
+.mori-filter {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* Die Seite ist ein Raster aus 12 Spalten und zwei Zeilen. Der Titel steht mittig über beide Zeilen, links und rechts davon
+   liegen je zwei Karteikarten. So passt alles auf einen Bildschirm. In der Mitte sieht man die Spirale (siehe .mori-spiral). */
+.mori-layout {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: auto auto;
+  gap: clamp(12px, 2vh, 24px) clamp(12px, 1.5vw, 20px);
+  align-items: start;
+}
+
+/* Eine Karteikarte: durchsichtiges Milchglas mit feiner Kante und weichem Schatten. Jede Karte ist ein wenig schief (--tilt),
+   als lägen sie von Hand verteilt auf dem Tisch. position: relative mit z-index hebt sie über die feste Spirale.
+   --sheen und --glow sind die Farben für den Glanz beim Hovern, im dunklen Modus stehen sie weiter unten umgedreht. */
+.mori-card {
+  --tilt: 0deg;
+  --sheen: rgb(60 201 184 / 0.4);
+  --glow: rgb(60 201 184 / 0.45);
+  /* So breit wie die vorderste Karte der Spirale: cardWidth 200 mal centerScale 1.15 in pages/mori.tsx. */
+  width: min(230px, 100%);
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  padding: 16px 18px;
+  font-size: 14px;
+  line-height: 1.6;
+  /* Durchsichtig wie Milchglas: ein Hauch Weiß, dahinter verschwimmen Hintergrund und Bilder (backdrop-filter).
+     So bleibt der Text lesbar, auch wenn eine Karte der Spirale hinter der Karteikarte vorbeizieht. */
+  background: rgb(255 255 255 / 0.25);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 14px 34px rgb(0 0 0 / 0.12);
+  rotate: var(--tilt);
+  transition: box-shadow 0.4s ease;
+}
+
+/* Der Glanz ist ein schräger heller Streifen über der Karte (::after). Er wartet links außerhalb der Karte und
+   streicht beim Hovern einmal nach rechts darüber. Die Karte selbst bewegt sich dabei nicht, sie glänzt nur auf. */
+.mori-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, var(--sheen) 50%, transparent 70%);
+  translate: -110% 0;
+  transition: translate 0.8s ease;
+  pointer-events: none;
+}
+
+.mori-card:hover {
+  box-shadow:
+    0 0 0 1px var(--glow),
+    0 0 28px var(--glow),
+    0 14px 34px rgb(0 0 0 / 0.12);
+}
+
+.mori-card:hover::after {
+  translate: 110% 0;
+}
+
+/* Im dunklen Modus dreht das Portfolio alle Farben um. Ich setze darum die umgedrehte Farbe ein (255 minus jeder Wert),
+   nach dem Umdrehen leuchtet es wieder türkis. */
+:is(html[data-theme="dark"], html:has(.mori-layout)) .mori-card {
+  --sheen: rgb(195 54 71 / 0.4);
+  --glow: rgb(195 54 71 / 0.45);
+}
+
+/* Die festen Plätze der Karten, absichtlich unordentlich wie von Hand hingeworfen. grid-column gibt jeder Karte einen Bereich,
+   justify-self schiebt sie darin nach links (start), in die Mitte oder nach rechts (end). --shift verschiebt sie noch ein Stück
+   zur Seite, margin-block-start nach unten oder oben. Jede Karte hat ihre eigene Neigung (--tilt). */
+.mori-card {
+  translate: var(--shift, 0) 0;
+}
+
+.mori-card-about {
+  --tilt: -2.5deg;
+  --shift: 0px;
+  grid-column: 1 / 5;
+  grid-row: 1 / 3;
+  align-self: center;
+  justify-self: center;
+}
+
+.mori-card-tech {
+  --tilt: 2.5deg;
+  --shift: 10px;
+  grid-column: 9 / 13;
+  grid-row: 1;
+  justify-self: end;
+  margin-block-start: 16px;
+}
+
+.mori-card-xp {
+  --tilt: -2deg;
+  --shift: -40px;
+  grid-column: 9 / 13;
+  grid-row: 2;
+  justify-self: start;
+  margin-block-start: -40px;
+}
+
+/* Die beiden Links stehen klein und mittig direkt unter dem Titel, als schlichte unterstrichene Textlinks ohne Hintergrund. */
+.mori-head .project-links {
+  justify-content: center;
+  gap: 4px 14px;
+}
+
+.mori-head-link {
+  font-size: 14px;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.mori-head-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Text in den Karten: Abstände von außen fallen weg, die Karte hat ihren eigenen Innenabstand. */
+.mori-card h2 {
+  margin: 0 0 var(--space-heading-copy);
+  font-size: var(--type-card-title);
+  line-height: var(--leading-heading);
+}
+
+.mori-card p {
+  margin: 0;
+}
+
+/* In der Beschreibung steht der Kurztext etwas größer, der Langtext darunter mit kleinem Abstand. */
+.mori-card .page-lead {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.mori-card .page-lead + p {
+  margin-block-start: 10px;
+}
+
+/* Die Spirale ist eine eigene Ebene unter dem Text. Mit position: fixed hängt sie am Bildschirm, nicht an der Seite:
+   Sie reicht immer vom oberen bis zum unteren Bildschirmrand und steht mittig, während der Text darüber scrollt.
+   Der Kasten ist so breit wie der Bildschirm, die Spirale kreist in seiner Mitte. Er schneidet überstehende Teile ab (overflow: hidden):
+   Wäre er schmaler, sähe man an seinen Seiten harte Kanten, wo die Schatten der Karten abgeschnitten werden.
+   z-index 0 legt sie unter den Text (z-index 1).
+   Im dunklen Modus dreht das Portfolio alles mit invert(1) um. Fotos und Hintergrund drehe ich zurück, damit sie echt aussehen. */
+.mori-spiral {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  /* Der eigene Hintergrund dieser Projektseite: tiefes Wassergrün, Türkis und Himmelblau wie Wasser bei Nacht.
+     Er liegt in derselben festen Ebene wie die Spirale und bleibt darum beim Scrollen stehen. Hell und dunkel sehen gleich aus. */
+  background:
+    radial-gradient(circle at 15% 20%, rgb(30 110 90 / 0.8), transparent 45%),
+    radial-gradient(circle at 85% 30%, rgb(25 80 120 / 0.8), transparent 50%),
+    radial-gradient(circle at 50% 95%, rgb(20 100 95 / 0.7), transparent 55%),
+    linear-gradient(170deg, #0d2b2a 0%, #103a38 50%, #0f2c40 100%);
+}
+
+:is(html[data-theme="dark"], html:has(.mori-layout)) .mori-spiral {
+  filter: invert(1);
+}
+
+/* Auf schmaleren Bildschirmen steht der Titel oben über die ganze Breite. Darunter liegen Beschreibung und Technologien
+   nebeneinander, die Skills versetzt darunter. Auf dem Handy liegen alle drei einzeln untereinander, abwechselnd links und rechts. */
+@media (max-width: 900px) {
+  .mori-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+  }
+
+  .mori-head {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .mori-layout > .mori-card {
+    margin-block-start: 0;
+    align-self: start;
+  }
+
+  .mori-layout > .mori-card-about {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: end;
+  }
+
+  .mori-layout > .mori-card-tech {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+    margin-block-start: 30px;
+  }
+
+  .mori-layout > .mori-card-xp {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-self: center;
+    --shift: 20px;
+    margin-block-start: -20px;
+  }
+}
+
+@media (max-width: 560px) {
+  .mori-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mori-layout > .mori-card {
+    grid-column: 1;
+    grid-row: auto;
+    margin-block-start: 0;
+  }
+
+  .mori-layout > .mori-card-about,
+  .mori-layout > .mori-card-xp {
+    justify-self: start;
+    --shift: 2vw;
+  }
+
+  .mori-layout > .mori-card-tech {
+    justify-self: end;
+    --shift: -2vw;
+  }
+}
+
+
+/* Das CSS zur Komponente shared/infinite-spiral.tsx aus React Bits (siehe docs/quellen.md), unverändert übernommen. */
+.infinite-spiral {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* preserve-3d lässt die Karten im selben Raum liegen, damit vordere die hinteren verdecken. */
+.infinite-spiral__stage {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+/* Jede Karte steht in der Mitte (top und left 50 %). Wohin sie wandert, setzt die Komponente in jedem Bild über transform. */
+.infinite-spiral__item {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: var(--infinite-spiral-card-width);
+  height: var(--infinite-spiral-card-height);
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.24);
+  border-radius: var(--infinite-spiral-card-radius);
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: 0 14px 38px rgb(8 6 18 / 0.2);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform, opacity, filter;
+  text-decoration: none;
+}
+
+.infinite-spiral__image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-position: center;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .infinite-spiral__item {
+    transition: none;
+  }
+}
+
+/* Die Technologien als runde Pillen wie in mori, mit einem hellen Glanz oben an der Kante. */
+.mori-tech li {
+  border-radius: 999px;
+  padding: 8px 16px;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 6px 14px -8px rgb(0 0 0 / 0.35);
+}
+
+/* Die Skills: eine schlichte Liste, jeder Punkt beginnt mit einem kurzen Strich (::before) statt einem Aufzählungspunkt. */
+.mori-skills {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mori-skills li {
+  position: relative;
+  padding-inline-start: 16px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.mori-skills li::before {
+  content: "–";
+  position: absolute;
+  left: 0;
+  color: var(--muted);
 }
 
 /* ---------- Alles klein ---------- */

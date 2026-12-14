@@ -1,10 +1,21 @@
 // Meine Detailseite für ein Projekt unter /projekte/<id>. Man kommt hierher, wenn man auf der Startseite einen Projektfetzen anklickt.
+// Jedes Projekt kann eine eigene Seite haben, die zeigt, wie das Projekt aussieht (z. B. pages/mori.tsx).
+// Projekte ohne eigene Seite bekommen die schlichte Standardseite weiter unten.
 
+import type { ComponentType } from "react";
 import { Link, useParams } from "react-router-dom";
 import { T } from "../shared/language";
-import { projects } from "../projects/all";
+import { ProjectLinks } from "../shared/project-links";
+import { projects, type Project } from "../projects/all";
+import { MoriPage } from "./mori";
 
-// Ich suche das Projekt anhand der ID aus der Adresse und zeige seine Beschreibung, Technologien und Links.
+// Ich ordne hier jeder Projekt-ID ihre eigene Seite zu. Fehlt eine ID, gilt die Standardseite.
+// ComponentType<{ project: Project }> heißt: eine React-Komponente, die das Projekt als Eigenschaft bekommt.
+const projectPages: Record<string, ComponentType<{ project: Project }>> = {
+  mori: MoriPage,
+};
+
+// Ich suche das Projekt anhand der ID aus der Adresse und zeige seine Seite.
 export function ProjectDetail() {
   // Ich lese mit useParams den Teil :id aus der Adresse /projekte/:id.
   const { id } = useParams();
@@ -24,15 +35,27 @@ export function ProjectDetail() {
         </Link>
       </section>
     );
+  // Ich nehme die eigene Seite des Projekts oder, wenn es keine hat, die Standardseite. ?? wählt den rechten Wert, wenn links undefined steht.
+  const Page = projectPages[project.id] ?? DefaultProjectPage;
   return (
     <div className="project-detail">
-      <Link className="text-link" to="/projekte">
-        <T>Alle Projekte</T>
-      </Link>
+      <Page project={project} />
+    </div>
+  );
+}
+
+// Meine Standardseite: Kategorie, Titel, Beschreibung, Technologien, was ich gelernt habe und die Links.
+function DefaultProjectPage({ project }: { project: Project }) {
+  return (
+    <>
       <section className="page-intro">
         <p className="eyebrow">
           <T>{`${project.category} · ${project.status === "gemacht" ? "ABGESCHLOSSEN" : "IN ARBEIT"}`}</T>
         </p>
+        {/* Ich nenne das Projekt als Hauptüberschrift. So wissen Besucher und Screenreader sofort, wo sie sind. */}
+        <h1>
+          <T>{project.title}</T>
+        </h1>
         <p className="page-lead">
           <T>{project.shortDescription}</T>
         </p>
@@ -41,6 +64,9 @@ export function ProjectDetail() {
         <T>{project.longDescription}</T>
       </p>
       <section className="resume-section">
+        <h2>
+          <T>Technologien</T>
+        </h2>
         <ul className="skills">
           {project.technologies.map((item) => (
             <li key={item}>
@@ -50,6 +76,9 @@ export function ProjectDetail() {
         </ul>
       </section>
       <section className="resume-section">
+        <h2>
+          <T>Was ich gelernt habe</T>
+        </h2>
         <ul>
           {project.lessonsLearned.map((item) => (
             <li key={item}>
@@ -58,53 +87,7 @@ export function ProjectDetail() {
           ))}
         </ul>
       </section>
-      {/* Ich zeige die Linkgruppe, sobald mindestens eine Adresse vorhanden ist. Jede Adresse wird außerdem
-          einzeln geprüft. target öffnet die Seite in einem neuen Tab. rel trennt sie von dieser Seite und unterdrückt den Herkunftshinweis. */}
-      {(project.liveLink || project.gitlabLink || project.githubLink) && (
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: "1rem",
-            alignItems: "center",
-          }}
-        >
-          {project.liveLink && (
-            <a
-              className="button button-dark"
-              href={project.liveLink}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <T>
-                {project.visual === "sudoku"
-                  ? "brainly spielen"
-                  : "Seite öffnen"}
-              </T>
-            </a>
-          )}
-          {project.gitlabLink && (
-            <a
-              className="button button-dark"
-              href={project.gitlabLink}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <T>GitLab Repository</T>
-            </a>
-          )}
-          {project.githubLink && (
-            <a
-              className="button button-dark"
-              href={project.githubLink}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <T>GitHub Repository</T>
-            </a>
-          )}
-        </div>
-      )}
-    </div>
+      <ProjectLinks project={project} />
+    </>
   );
 }

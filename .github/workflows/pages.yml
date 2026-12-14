@@ -31,6 +31,7 @@ jobs:
       - run: cp dist/index.html dist/404.html
       # Die OFL verlangt, dass der Lizenztext mit der Schriftdatei mitkommt. Ich lege ihn neben die Schrift im Build.
       - run: cp assets/Outfit-OFL.txt dist/assets/Outfit-OFL.txt
+      - run: cp assets/BitcountGridDouble-OFL.txt dist/assets/BitcountGridDouble-OFL.txt
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

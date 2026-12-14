@@ -59,10 +59,12 @@ const translations: Record<string, string> = {
   "React-Portfolio": "React Portfolio",
   "JAVA-ENTWICKLUNG": "JAVA DEVELOPMENT",
   "Alle Projekte": "All projects",
+  Technologien: "Technologies",
+  "Was ich gelernt habe": "What I learned",
   "WEBENTWICKLUNG · IN ARBEIT": "WEB DEVELOPMENT · IN PROGRESS",
   "WEBENTWICKLUNG · ABGESCHLOSSEN": "WEB DEVELOPMENT · COMPLETED",
   "JAVA-ENTWICKLUNG · ABGESCHLOSSEN": "JAVA DEVELOPMENT · COMPLETED",
-  "brainly spielen": "Play brainly",
+  "mori spielen": "Play mori",
   "GitLab Repository": "GitLab repository",
   "GitHub Repository": "GitHub repository",
   "Seite öffnen": "Open page",
@@ -75,16 +77,19 @@ const translations: Record<string, string> = {
     "Render content using typed data and props.",
   "Suche und Filter mit State umsetzen.":
     "Use state to implement search and filters.",
-  "Drei Minispiele für zwischendurch: Sudoku lösen, in Mudoku einen Kriminalfall klären und in Wordle ein Zielwort über eine Wortleiter erreichen.":
-    "Three browser minigames for a quick break: solve a Sudoku, crack a case in Mudoku, or reach a target word through a word ladder in Wordle.",
-  "Aus meinem Sudoku-Spiel habe ich eine Rätselsammlung mit drei Spielen entwickelt. Beim Lösen sammelst du in allen drei Spielen Erfahrungspunkte (XP) für ein gemeinsames Level. Du kannst einen Charakter auswählen oder ein eigenes Bild verwenden und deinen Levelstand als PNG teilen. XP und Einstellungen bleiben lokal im Browser gespeichert. Mit einem Konto kannst du Spielstände und XP zusätzlich online sichern und laden.":
-    "I expanded my Sudoku game into a collection of three puzzle games. Solving puzzles in any of the games earns experience points (XP) toward a shared level. You can choose a character or use your own image and share your level as a PNG. XP and preferences are stored in your browser. With an account, you can also save and load game progress and XP online.",
-  "Sudoku-Rätsel erzeugen und ihre eindeutige Lösbarkeit prüfen.":
-    "Generate Sudoku puzzles and verify that each has a unique solution.",
-  "Ein gemeinsames XP-System für mehrere Spiele entwickeln und gelöste Rätsel nur einmal werten.":
-    "Build a shared XP system for multiple games and award points only once per puzzle.",
-  "Fortschritt lokal speichern und mit einem Benutzerkonto online sichern und wiederherstellen.":
-    "Save progress locally and use an account to back it up online and restore it.",
+  // mori: Projektdaten (projects/mori.ts) und die eigene Projektseite (pages/mori.tsx).
+  "Eine browserbasierte Rätselsammlung mit drei Spielen: Sudoku, Mudoku und Wodoku.":
+    "A browser-based puzzle collection with three games: Sudoku, Mudoku and Wodoku.",
+  "Ein gemeinsames Fortschrittssystem verbindet alle Spiele, die Schwierigkeit passt sich an. Spielstände werden lokal gespeichert und optional über ein Konto synchronisiert.":
+    "A shared progression system connects all games, and the difficulty adapts to the player. Progress is stored locally and can be synced through an optional account.",
+  "Algorithmen zur Rätselerzeugung mit eindeutiger Lösung": "Puzzle generation algorithms with unique solutions",
+  "Spielübergreifendes Fortschrittssystem": "Cross-game progression system",
+  "WebGL-Shader für animierte Oberflächen": "WebGL shaders for animated surfaces",
+  "Geräteübergreifende Synchronisation mit Supabase": "Cross-device sync with Supabase",
+  "Bildschirmfotos aus mori": "Screenshots from mori",
+  "Der Startbereich von mori mit dem Titel unter Wasser": "The mori start screen with its title under water",
+  "Ein Sudoku in mori auf einer Karte mit Ghibli-Bild": "A Sudoku in mori on a card with a Ghibli still",
+  "Eine Wortleiter in Wodoku von lehm nach lamm": "A word ladder in Wodoku from lehm to lamm",
   "Eine Java-Anwendung zur Verarbeitung verschiedener Währungen mit Datenbanken und REST-Schnittstellen.":
     "A Java application that handles multiple currencies using databases and REST APIs.",
   "Im Ausbildungsprojekt habe ich einen Währungsrechner mit Java entwickelt. Dabei habe ich mit Datenbanken und REST-Schnittstellen gearbeitet.":

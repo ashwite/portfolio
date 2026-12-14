@@ -1,7 +1,7 @@
 // Meine Projektliste. Jedes Projekt hat eine eigene Datei in diesem Ordner. Hier lege ich nur fest,
 // welche Felder ein Projekt hat und in welcher Reihenfolge die Projekte auf der Startseite liegen.
 import { reactPortfolio } from "./react-portfolio";
-import { brainly } from "./brainly";
+import { mori } from "./mori";
 import { currencyConverter } from "./currency-converter";
 
 // Ich lege mit interface fest, welche Felder jedes Projekt haben muss. Die Projektfetzen und die Detailseite lesen diese Felder.
@@ -22,8 +22,6 @@ export interface Project {
   githubLink?: string;
   liveLink?: string;
   lessonsLearned: string[];
-  // Ich wähle über diesen Schlüssel die Beschriftung des Live-Links auf der Detailseite.
-  visual: "portfolio" | "java" | "sudoku";
   // Ich zeige dieses Bild als Projektfetzen auf der Startseite.
   image: string;
   // Ich zeige die Kategorie (z. B. WEBENTWICKLUNG) oben auf der Detailseite.
@@ -31,4 +29,4 @@ export interface Project {
 }
 
 // Ich sammle alle Projekte in dieser Liste. Ihre Reihenfolge ist die Reihenfolge der Projektfetzen auf der Startseite.
-export const projects: Project[] = [reactPortfolio, brainly, currencyConverter];
+export const projects: Project[] = [reactPortfolio, mori, currencyConverter];

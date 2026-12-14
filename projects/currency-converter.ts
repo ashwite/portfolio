@@ -18,7 +18,6 @@ export const currencyConverter: Project = {
     "Daten aus Schnittstellen verarbeiten.",
     "Mit Datenbanken arbeiten.",
   ],
-  visual: "java",
   image: currencyConverterImage,
   category: "JAVA-ENTWICKLUNG",
 };
