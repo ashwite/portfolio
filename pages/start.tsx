@@ -13,6 +13,7 @@ import { CornerBar } from "../shared/corner";
 import { PreferencesProvider } from "../shared/language";
 import { StartPage } from "../homepage/home";
 import { Construction } from "./construction";
+import { GoDeeper } from "./go-deeper";
 import { Imprint } from "./imprint";
 import { Privacy } from "./privacy";
 import { ProjectDetail } from "./project";
@@ -41,12 +42,11 @@ function App() {
             <Route path="/impressum" element={<main className="inner-page"><Imprint /></main>} />
             <Route path="/datenschutz" element={<main className="inner-page"><Privacy /></main>} />
             <Route path="/projekte/:id" element={<main className="inner-page"><ProjectDetail /></main>} />
-            {/* Meine Baustellen-Seite. Solange ich go deeper überarbeite,
-                leite ich seine Adresse mit Navigate hierher um. Die fertige Seite liegt schon in pages/.
-                Ist eine Seite fertig, tausche ich ihre Navigate-Zeile wieder gegen die Seite aus, z. B.
-                <Route path="/impressum" element={<main className="inner-page"><Imprint /></main>} /> mit import { Imprint } from "./imprint". */}
+            {/* go deeper: der ganze Inhalt der Startseite noch einmal als schlichter Text, z. B. für Bewerbungen. */}
+            <Route path="/go-deeper" element={<main className="inner-page"><GoDeeper /></main>} />
+            {/* Meine Baustellen-Seite. Ist eine Seite noch nicht fertig, leite ich ihre Adresse mit
+                <Route path="/..." element={<Navigate to="/construction" replace />} /> hierher um. */}
             <Route path="/construction" element={<main className="construction-page"><Construction /></main>} />
-            <Route path="/go-deeper" element={<Navigate to="/construction" replace />} />
             {/* Der Stern * fängt alle anderen Adressen ab und zeigt die Startseite. */}
             <Route path="*" element={<StartPage />} />
           </Routes>

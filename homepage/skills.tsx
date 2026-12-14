@@ -6,7 +6,7 @@ import { T, usePreferences } from "../shared/language";
 // ---------- Kenntnisse: Wort-Tunnel ----------
 
 // Meine Kenntnisse. Ich lasse sie in dieser Reihenfolge aus der Tiefe auf den Betrachter zufliegen.
-const skillNames = [
+export const skillNames = [
   "HTML & CSS",
   "JavaScript",
   "React",

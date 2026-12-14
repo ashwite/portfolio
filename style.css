@@ -248,6 +248,142 @@ h2 {
   margin: 0 0 76px;
 }
 
+/* ---------- go deeper ----------
+   Die schlichte Fassung meines Portfolios zum Lesen, z. B. für Bewerbungen. Keine Effekte, nur Text in einer ruhigen Spalte.
+   Jeder Abschnitt beginnt mit einer dünnen Linie. Links steht die Überschrift, rechts der Inhalt. */
+.deeper-content {
+  max-width: 820px;
+  font-size: calc(15px * var(--text-scale));
+  line-height: 1.7;
+}
+
+/* Ausnahme vom Kleinschreiben der ganzen Seite: Wer mich einstellen will, liest hier normale Groß- und Kleinschreibung.
+   Die Klasse ist genauer als der Stern (*) der Regel ganz unten, darum gewinnt sie trotz beider !important. */
+.deeper-page,
+.deeper-page *,
+.deeper-page *::before,
+.deeper-page *::after {
+  text-transform: none !important;
+}
+
+/* Zwischen den Zeilen kein Abstand (row-gap 0): Die Überschrift überspannt mehrere Rasterzeilen, leere Zeilen sollen keinen Platz kosten. */
+.deeper-section {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 0 32px;
+  padding: 28px 0;
+  border-top: 1px solid var(--line);
+}
+
+/* Die Überschrift bleibt links in ihrer Spalte, alles andere läuft rechts untereinander. */
+.deeper-section > h2 {
+  grid-column: 1;
+  grid-row: 1 / span 10;
+  margin: 0;
+  font: 400 calc(13px * var(--text-scale)) / 1.7 var(--font);
+  color: var(--muted);
+}
+
+.deeper-section > :not(h2) {
+  grid-column: 2;
+}
+
+.deeper-section p {
+  margin: 0 0 10px;
+}
+
+/* Überschrift und Inhalt beginnen auf derselben Höhe. */
+.deeper-section > :nth-child(2) {
+  margin-top: 0;
+}
+
+.deeper-section p:last-child {
+  margin-bottom: 0;
+}
+
+/* Liste mit zwei Spalten: links Zeitraum oder Bereich, rechts der Text. */
+.deeper-list {
+  margin: 0;
+}
+
+.deeper-row {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 16px;
+  padding: 4px 0 10px;
+}
+
+.deeper-row dt {
+  color: var(--muted);
+}
+
+.deeper-row dd {
+  margin: 0;
+}
+
+.deeper-row strong {
+  display: block;
+  font-weight: 500;
+}
+
+.deeper-muted {
+  color: var(--muted);
+}
+
+/* Die Kenntnisse stehen als Fließtext mit Punkten dazwischen. Das liest sich wie ein Lebenslauf. */
+.deeper-tags {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deeper-tags li:not(:last-child)::after {
+  content: "·";
+  margin: 0 10px;
+  color: var(--muted);
+}
+
+.deeper-projects {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deeper-projects li + li {
+  margin-top: 22px;
+}
+
+.deeper-projects h3 {
+  margin: 0 0 4px;
+  font: 500 calc(15px * var(--text-scale)) / 1.7 var(--font);
+}
+
+/* Die Links im Text sollen so groß sein wie der Text drumherum, nicht klein wie im Impressum. */
+.deeper-content .text-link {
+  font-size: inherit;
+  font-weight: 500;
+}
+
+/* Auf schmalen Bildschirmen steht die Überschrift über dem Inhalt. */
+@media (max-width: 640px) {
+  .deeper-section {
+    grid-template-columns: 1fr;
+  }
+
+  .deeper-section > h2,
+  .deeper-section > :not(h2) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .deeper-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
 .legal-content {
   /* Ich setze mit max-width die größte Breite. */
   max-width: 680px;
@@ -958,19 +1094,23 @@ body {
 
 /* ---------- Projektfenster ---------- */
 
-/* Ich verteile die Projektbilder frei in dieser Fläche. Ihre Plätze kommen aus windowSpots in homepage/projects.tsx. */
+/* Ich verteile die Projektbilder frei in dieser Fläche. Ihre Plätze kommen aus windowSpots in homepage/projects.tsx.
+   Die Fläche hat am PC 700 × 410 px. aspect-ratio hält dieses Verhältnis auch auf schmalen Bildschirmen: Am Handy wird die ganze
+   Collage einfach kleiner und sieht genau so aus wie am PC. container-type macht die Fläche zum Maßstab für cqw,
+   damit können die Fetzen ihre Höhe in Prozent der Flächenbreite angeben. */
 .project-windows {
   position: relative;
+  container-type: inline-size;
   /* Ich messe die Bilder in Prozent dieser Fläche. max-width hält sie gleich groß, auch wenn die Seite breiter wird. */
   max-width: 700px;
   margin-inline: auto;
-  height: 410px;
+  aspect-ratio: 700 / 410;
   margin-top: 40px;
 }
 
 /* Ab dem vierten Projekt brauche ich eine zweite Reihe und mache die Fläche höher. */
 .project-windows[data-rows="2"] {
-  height: 780px;
+  aspect-ratio: 700 / 780;
 }
 
 /* Ich zeige jedes Projekt nur als sein Bild, ohne Rahmen und Schatten. Das Raster mit einer Spalte hält das Bild in der Breite seines Platzes. */
@@ -1071,42 +1211,17 @@ body {
   margin: 0;
   /* Der Satz ist lang. Mit etwas Abstand an den Seiten lasse ich ihn in kurze, gut lesbare Zeilen umbrechen. */
   padding: 0 6%;
-  /* Ich nehme 300, das ist Outfit Light. */
-  font: 300 calc(clamp(18px, 2vw, 27px) * var(--text-scale)) / 1.2 var(--font);
+  /* Ich nehme 300, das ist Outfit Light. min() mit 3.6cqw lässt die Schrift mit der Fläche schrumpfen, damit der Satz
+     auch am Handy hinter die kleineren Fetzen passt. */
+  font: 300 calc(min(clamp(18px, 2vw, 27px), 3.6cqw) * var(--text-scale)) / 1.2 var(--font);
   color: #9a9a9a;
   text-align: center;
   pointer-events: none;
 }
 
-/* Auf schmalen Bildschirmen stehen die Fenster untereinander, abwechselnd nach links und rechts versetzt
-   und leicht überlappend. Die Plätze aus homepage/projects.tsx überschreibe ich dafür mit !important. */
-@media (max-width: 700px) {
-  /* Auf dem Handy lasse ich die Fläche so hoch werden, wie die Poster untereinander brauchen. */
-  .project-windows,
-  .project-windows[data-rows="2"] {
-    height: auto;
-  }
-
-  /* Hier stelle ich die Poster untereinander statt frei verteilt. !important überschreibt die Plätze aus homepage/projects.tsx. */
-  .project-window {
-    position: relative;
-    left: auto !important;
-    top: auto !important;
-    width: 70% !important;
-  }
-
-  /* Ich lasse die Poster leicht überlappen. */
-  .project-window + .project-window {
-    margin-top: -10px;
-  }
-
-  /* Jedes zweite Poster schiebe ich nach rechts, damit es wie ein Zickzack aussieht. */
-  .project-window:nth-child(even) {
-    margin-left: auto;
-  }
-
-  /* Hier lasse ich die Poster fast die ganze Breite füllen. Senkrecht wischen scrollt darum weiter die Seite,
-     seitlich wischen zieht das Poster. */
+/* Auf Touch-Geräten soll ein senkrechtes Wischen über den Fetzen weiter die Seite scrollen, sonst käme man am Handy
+   nicht an ihnen vorbei. Seitlich wischen zieht und knittert den Fetzen. */
+@media (pointer: coarse) {
   .project-window {
     touch-action: pan-y;
   }
@@ -1116,27 +1231,18 @@ body {
 
 /* Steht die Bewegung still, kann man die Fetzen nicht wegziehen. Darum mache ich die Fläche breiter und höher
    und lasse den Text oben in der Mitte frei: Die Fetzen liegen links, rechts und darunter (Plätze aus stillSpots in homepage/projects.tsx).
-   Das gilt nur ab 701 px Breite, darunter stehen die Fetzen sowieso untereinander. */
-@media (min-width: 701px) {
-  html[data-motion="off"] .project-windows {
-    max-width: 1000px;
-    height: 830px;
-  }
-
-  /* Ich setze den Text in die mittleren 40 % der Breite und in die obere Hälfte, genau zwischen den linken und rechten Fetzen. */
-  html[data-motion="off"] .project-windows-hint {
-    inset: 0 30% auto;
-    height: 420px;
-    padding: 0;
-  }
+   Am PC ist die Fläche 1000 × 830 px, auf schmalen Bildschirmen wird sie im selben Verhältnis kleiner. */
+html[data-motion="off"] .project-windows {
+  max-width: 1000px;
+  aspect-ratio: 1000 / 830;
 }
 
-@media (max-width: 700px) {
-  /* Auf schmalen Fenstern stelle ich den Text ohne Bewegung einfach über die Fetzen, statt dahinter. */
-  html[data-motion="off"] .project-windows-hint {
-    position: static;
-    padding-bottom: 32px;
-  }
+/* Ich setze den Text in die mittleren 40 % der Breite und in die obere Hälfte, genau zwischen den linken und rechten Fetzen.
+   42cqw sind am PC 420px. */
+html[data-motion="off"] .project-windows-hint {
+  inset: 0 30% auto;
+  height: 42cqw;
+  padding: 0;
 }
 
 /* Ohne Ziehen zeige ich über den Fetzen die normale Zeigehand eines Links, und ein Finger scrollt wieder ganz normal die Seite. */

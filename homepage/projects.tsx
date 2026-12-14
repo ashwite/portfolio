@@ -20,28 +20,33 @@ export function Projects() {
 // Ich zeige jedes Projekt als sein Bild. Die Bilder liegen wie eine Collage
 // leicht versetzt übereinander. Jede Stelle im Array beschreibt Position, Breite und Schräglage eines Bilds.
 // Gibt es mehr Projekte als Plätze, fange ich mit % (Rest der Division) wieder vorne an.
+// Die Höhe (top) rechne ich nicht in festen Pixeln, sondern in cqw: 1cqw ist 1 % der Breite der Fläche (.project-windows).
+// Die Fläche ist am PC 700px breit, darum steht hier z. B. 100cqw * 80 / 700 für 80px. Auf dem Handy wird alles im selben
+// Verhältnis kleiner, die Collage sieht also genau so aus wie am PC.
 const windowSpots: CSSProperties[] = [
   // Ich mache die Bilder verschieden groß, versetze sie unregelmäßig und drehe sie leicht, damit es locker wie eine Collage wirkt.
-  { left: "0%", top: "80px", width: "30%", rotate: "-4deg" },
-  { left: "26%", top: "0px", width: "35%", rotate: "2.5deg" },
-  { left: "59%", top: "130px", width: "26%", rotate: "-1.5deg" },
-  { left: "14%", top: "420px", width: "29%" },
-  { left: "52%", top: "460px", width: "29%" },
+  { left: "0%", top: "calc(100cqw * 80 / 700)", width: "30%", rotate: "-4deg" },
+  { left: "26%", top: "0", width: "35%", rotate: "2.5deg" },
+  { left: "59%", top: "calc(100cqw * 130 / 700)", width: "26%", rotate: "-1.5deg" },
+  { left: "14%", top: "calc(100cqw * 420 / 700)", width: "29%" },
+  { left: "52%", top: "calc(100cqw * 460 / 700)", width: "29%" },
 ];
 // Steht die Bewegung still, kann man die Fetzen nicht wegziehen. Darum lege ich sie dann so, dass der Text in der Mitte frei bleibt:
 // einen links, einen rechts daneben und einen mittig darunter. Den Platz des Texts legt style.css fest (Block „Projekte ohne Bewegung“).
 // Für ein viertes Projekt müsste ich hier noch einen Platz ergänzen.
+// Diese Fläche ist am PC 1000px breit, darum rechne ich die Höhen hier mit 1000.
 const stillSpots: CSSProperties[] = [
-  { left: "2%", top: "30px", width: "25%", rotate: "-4deg" },
-  { left: "73%", top: "70px", width: "25%", rotate: "3deg" },
-  { left: "37.5%", top: "430px", width: "25%", rotate: "-1.5deg" },
+  { left: "2%", top: "calc(100cqw * 30 / 1000)", width: "25%", rotate: "-4deg" },
+  { left: "73%", top: "calc(100cqw * 70 / 1000)", width: "25%", rotate: "3deg" },
+  { left: "37.5%", top: "calc(100cqw * 430 / 1000)", width: "25%", rotate: "-1.5deg" },
 ];
 // ---------- Seidenstoff: die Projektfenster hängen wie Stoff, der Mauszeiger zieht daran ----------
 
 // Die echten Fenster bleiben als Links im HTML: klickbar, mit Tastatur erreichbar und für Screenreader lesbar.
 // Ich male jedes Fenster einmal in ein Bild und lege dieses Bild mit WebGL auf ein Netz aus Punkten.
 // Die Punkte verhalten sich wie ein loser Stofffetzen, der zerknittert auf dem Tisch liegt.
-// Auf Handys, bei „Bewegung reduzieren“ und ohne WebGL bleibt alles beim ruhigen Standbild.
+// Das läuft auch auf Handys: Ein Finger zieht und knittert den Stoff wie die Maus. Bei „Bewegung reduzieren“ liegen die Fetzen
+// zerknittert still da. Ohne WebGL oder auf sehr schwachen Geräten bleibt es bei den glatten Bildern.
 const SILK = {
   cols: 16, // So viele Kästchen pro Zeile hat mein Netz. Fein genug für kleine Knitterfalten.
   rows: 16, // So viele Kästchen pro Spalte.
@@ -172,10 +177,9 @@ function usePosterDrag() {
   return { ref, handlers: { ...handlers, onPointerCancel: handlers.onPointerUp } };
 }
 // Ich lasse den Stoff nur laufen, wo er flüssig laufen kann. Sonst bleibt es bei den echten Bildern.
-// Ich prüfe: echte Maus und mehr als zwei Prozessorkerne. Ob sich etwas bewegt, entscheidet SilkLayer selbst (still).
+// Ich prüfe: mehr als zwei Prozessorkerne. Maus oder Finger ist egal, beide schicken Pointer-Ereignisse an den Stoff.
+// Ob sich etwas bewegt, entscheidet SilkLayer selbst (still). Läuft es trotzdem zu langsam, schaltet SilkLayer sich selbst ab.
 function silkAllowed() {
-  // Ich erlaube es nur mit Maus oder Trackpad: Auf Touch-Geräten gibt es keinen Zeiger, der am Stoff ziehen könnte.
-  if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return false;
   if ((navigator.hardwareConcurrency ?? 8) <= 2) return false;
   return true;
 }
@@ -219,7 +223,7 @@ function rng(seed: number) {
   };
 }
 
-// Dasselbe Musterstück gebe ich auch dem CSS, für die echten Fenster ohne Seidenstoff (z. B. auf dem Handy).
+// Dasselbe Musterstück gebe ich auch dem CSS, für die echten Fenster ohne Seidenstoff (z. B. ohne WebGL).
 document.documentElement.style.setProperty("--fabric", `url(${fabricTile().toDataURL()})`);
 document.documentElement.style.setProperty("--fabric-strength", String(FABRIC.strength));
 // Ein schräges Fenster drehe ich zum Abmalen kurz gerade, sonst läge das Bild schief im Stoffbild.
@@ -316,7 +320,7 @@ function wrinkleField(seed: number) {
   return field;
 }
 // Meine Stoff-Zeichenfläche: Ich male alle Projektfetzen mit WebGL als Stoff und lasse sie auf Maus und Ziehen reagieren.
-// Geht etwas nicht (kein WebGL, Handy, reduzierte Bewegung), steige ich früh aus, und die echten Bilder bleiben sichtbar.
+// Geht etwas nicht (kein WebGL, zu schwaches Gerät), steige ich früh aus, und die echten Bilder bleiben sichtbar.
 function SilkLayer({ host }: { host: { current: HTMLDivElement | null } }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { still } = usePreferences();

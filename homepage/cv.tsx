@@ -42,9 +42,9 @@ export function drawCvDoodles() {
 // ---------- Lebenslauf ----------
 
 // Ich beschreibe eine Station mit drei Texten: period steht links grau, title ist die Station, place sagt, wo es war.
-type CvEntry = { period: string; title: string; place: string };
+export type CvEntry = { period: string; title: string; place: string };
 // Die Stationen meines Lebenslaufs, von früher nach heute.
-const cvEntries: CvEntry[] = [
+export const cvEntries: CvEntry[] = [
   { period: "2022", title: "Realschulabschluss", place: "Albert-Schweitzer-Schule · Böblingen" },
   { period: "Praktikum", title: "Fachinformatik", place: "Iteratec GmbH · Stuttgart" },
   { period: "Praktikum", title: "Grafikdesign", place: "Siegel Konzeption Gestaltung · Stuttgart" },
