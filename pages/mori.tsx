@@ -97,7 +97,7 @@ export function MoriPage({ project }: { project: Project }) {
         <h2>
           <T>Technologien</T>
         </h2>
-        <ul className="skills mori-tech">
+        <ul className="mori-tech">
           {project.technologies.map((item) => (
             <li key={item}>{item}</li>
           ))}

@@ -84,6 +84,8 @@ const translations: Record<string, string> = {
   "Alle Projekte": "All projects",
   Technologien: "Technologies",
   "Was ich gelernt habe": "What I learned",
+  "In Arbeit": "In progress",
+  Abgeschlossen: "Completed",
   "WEBENTWICKLUNG · IN ARBEIT": "WEB DEVELOPMENT · IN PROGRESS",
   "WEBENTWICKLUNG · ABGESCHLOSSEN": "WEB DEVELOPMENT · COMPLETED",
   "JAVA-ENTWICKLUNG · ABGESCHLOSSEN": "JAVA DEVELOPMENT · COMPLETED",
@@ -91,6 +93,7 @@ const translations: Record<string, string> = {
   "GitLab Repository": "GitLab repository",
   "GitHub Repository": "GitHub repository",
   "Seite öffnen": "Open page",
+  "Suchen …": "Search …",
   "Diese Portfolio-Webseite stellt meine Kenntnisse, Ausbildungsinhalte und eigenen Projekte vor.":
     "This portfolio showcases my skills, vocational training, and personal projects.",
   "Das Portfolio verbindet mein eigenes Design mit React und TypeScript. Wiederverwendbare Komponenten, typisierte Daten und React Router trennen Inhalte, Darstellung und Navigation.":
@@ -113,14 +116,13 @@ const translations: Record<string, string> = {
   "Der Startbereich von mori mit dem Titel unter Wasser": "The mori start screen with its title under water",
   "Ein Sudoku in mori auf einer Karte mit Ghibli-Bild": "A Sudoku in mori on a card with a Ghibli still",
   "Eine Wortleiter in Wodoku von lehm nach lamm": "A word ladder in Wodoku from lehm to lamm",
-  "Eine Java-Anwendung zur Verarbeitung verschiedener Währungen mit Datenbanken und REST-Schnittstellen.":
-    "A Java application that handles multiple currencies using databases and REST APIs.",
-  "Im Ausbildungsprojekt habe ich einen Währungsrechner mit Java entwickelt. Dabei habe ich mit Datenbanken und REST-Schnittstellen gearbeitet.":
-    "I built a currency converter in Java as part of my vocational training, working with databases and REST APIs.",
-  "Programmlogik in Java strukturieren.":
-    "Structure application logic in Java.",
-  "Daten aus Schnittstellen verarbeiten.": "Process data from APIs.",
-  "Mit Datenbanken arbeiten.": "Work with databases.",
+  "Eine Java-Anwendung zur Umrechnung von Währungen, die Wechselkurse über REST-Schnittstellen bezieht und in einer Datenbank verwaltet.":
+    "A Java application for currency conversion that retrieves exchange rates via REST APIs and manages them in a database.",
+  "Entstanden im Rahmen meiner Ausbildung. Im Mittelpunkt standen eine klar strukturierte Programmlogik, die Anbindung externer Schnittstellen und eine saubere Datenhaltung mit SQL.":
+    "Developed as part of my vocational training. The focus was on clearly structured application logic, integrating external APIs and clean data management with SQL.",
+  "Strukturierte, wartbare Programmlogik in Java": "Structured, maintainable application logic in Java",
+  "Anbindung und Verarbeitung von REST-Schnittstellen": "Integrating and processing REST APIs",
+  "Datenmodellierung und Abfragen mit SQL": "Data modelling and queries with SQL",
   Titelseite: "Cover",
   "Dunklen Modus einschalten": "Switch to dark mode",
   "Hellen Modus einschalten": "Switch to light mode",
