@@ -2097,6 +2097,608 @@ body {
   text-align: center;
 }
 
+/* ---------- Projektseite React-Portfolio ---------- */
+
+/* Die Seite (pages/react-portfolio.tsx) ist ein Bauplan des Portfolios: ein Wireframe in der Mitte, Notizen mit Pfeilen daneben.
+   Alles ist schwarz, weiß und grau. So dreht der dunkle Modus (invert) die Seite ohne eigene Regeln richtig mit. */
+.wf-page {
+  --wf-line: 1.5px solid var(--text);
+  --wf-fill: #e4e4e4;
+  --wf-soft: #bdbdbd;
+}
+
+/* Jede Zeile hat drei Spalten: Notiz links, Wireframe in der Mitte, Notiz rechts. Jede Notizspalte ist mindestens 170px breit,
+   das Wireframe nimmt den Rest bis höchstens 480px. Wird das Fenster schmaler, schrumpft also zuerst die Skizze, nicht die Notizen. */
+.wf-row {
+  display: grid;
+  grid-template-columns: minmax(170px, 1fr) minmax(0, calc(480px * var(--text-scale))) minmax(170px, 1fr);
+  align-items: center;
+}
+
+/* Der Teil des Wireframes. Links und rechts ein Rahmen, die erste Zeile oben, die letzte unten: zusammen ein Fenster. */
+.wf-part {
+  grid-column: 2;
+  grid-row: 1;
+  padding: 22px 26px;
+  border-inline: var(--wf-line);
+  border-top: 1px dashed var(--wf-soft);
+}
+
+.wf-row:first-of-type .wf-part {
+  border-top: var(--wf-line);
+  border-radius: 10px 10px 0 0;
+}
+
+.wf-row:last-of-type .wf-part {
+  border-bottom: var(--wf-line);
+  border-radius: 0 0 10px 10px;
+}
+
+/* Die Notiz steht in ihrer Spalte, mit dem Pfeil auf der Seite zur Mitte hin. */
+.wf-note {
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(240px * var(--text-scale));
+  margin: 0;
+  font: italic 400 calc(14px * var(--text-scale)) / 1.4 var(--font);
+  rotate: -2deg;
+}
+
+/* Ein negativer Rand zieht die Pfeilspitze bis kurz vor den Fensterrahmen. */
+.wf-row-right .wf-note {
+  grid-column: 3;
+  justify-self: start;
+  margin-left: -6px;
+}
+
+/* Links steht der Pfeil hinter dem Text, darum drehe ich die Reihenfolge mit row-reverse um. */
+.wf-row-left .wf-note {
+  grid-column: 1;
+  justify-self: end;
+  flex-direction: row-reverse;
+  margin-right: -6px;
+  text-align: right;
+  rotate: 2deg;
+}
+
+/* Der Pfeil. Er wird beim Laden gezeichnet: Das Strichmuster ist so lang wie der ganze Strich (pathLength 1),
+   und der Versatz läuft von 1 (unsichtbar) nach 0 (ganz da). */
+.wf-arrow {
+  flex: none;
+  /* Der Pfeil wird mit dem Fenster kürzer, damit neben ihm genug Platz für den Text bleibt. */
+  width: calc(clamp(48px, 6vw, 96px) * var(--text-scale));
+  overflow: visible;
+}
+
+.wf-arrow path {
+  fill: none;
+  stroke: var(--text);
+  /* Die Strichstärke zählt in Einheiten der viewBox (80 breit). Weil der Pfeil oft schmaler als 80px gezeigt wird,
+     nehme ich hier mehr, damit der Strich auf dem Bildschirm etwa 1.5 bis 2.5px dick bleibt. */
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: wf-draw 0.7s ease-out 0.4s forwards;
+}
+
+/* Die Spitze zeichne ich erst, wenn der Strich fast fertig ist. */
+.wf-arrow path + path {
+  animation-delay: 1s;
+  animation-duration: 0.25s;
+}
+
+/* Der Pfeil ist für die rechte Seite gezeichnet (zeigt nach links). Für die linke Seite spiegele ich ihn. */
+.wf-arrow-left {
+  scale: -1 1;
+}
+
+@keyframes wf-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Ohne Bewegung ist der Pfeil sofort ganz da. */
+html[data-motion="off"] .wf-arrow path {
+  animation: none;
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wf-arrow path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Das Menü: links ein Kasten mit Kreuz als Logo, rechts drei graue Balken. */
+.wf-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Das Kreuz im Kasten ist das übliche Zeichen für „hier kommt ein Bild hin“. Zwei schräge Verläufe mit einer dünnen Linie in der Mitte. */
+.wf-logo,
+.wf-image {
+  border: 1px solid var(--wf-soft);
+  background:
+    linear-gradient(to top right, transparent calc(50% - 0.6px), var(--wf-soft) 50%, transparent calc(50% + 0.6px)),
+    linear-gradient(to bottom right, transparent calc(50% - 0.6px), var(--wf-soft) 50%, transparent calc(50% + 0.6px));
+}
+
+.wf-logo {
+  width: 30px;
+  height: 30px;
+}
+
+.wf-menu {
+  display: flex;
+  gap: 10px;
+}
+
+.wf-menu i,
+.wf-card i {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--wf-fill);
+}
+
+.wf-menu i {
+  width: 44px;
+}
+
+/* Titel und Text untereinander. Der Stempel steht im HTML nach dem Titel, order: -1 holt ihn darüber, rechtsbündig.
+   So überdeckt er den Titel nie, egal wie schmal die Skizze wird. */
+.wf-hero {
+  display: flex;
+  flex-direction: column;
+}
+
+:root .wf-title {
+  margin: 0 0 10px;
+  font-size: calc(clamp(30px, 5vw, 44px) * var(--text-scale));
+  line-height: 1.1;
+}
+
+.wf-lead {
+  margin: 0 0 10px;
+  font-size: calc(15px * var(--text-scale));
+  line-height: 1.6;
+}
+
+.wf-text {
+  margin: 0;
+  font-size: calc(14px * var(--text-scale));
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* Der Stempel „in Arbeit“: doppelter Rahmen, leicht gedreht, wie mit Tinte aufgedrückt. */
+.wf-stamp {
+  order: -1;
+  align-self: flex-end;
+  margin: -6px -4px 6px 0;
+  padding: 3px 10px;
+  border: 2px solid var(--text);
+  outline: 1px solid var(--text);
+  outline-offset: 2px;
+  border-radius: 4px;
+  font: 600 calc(11px * var(--text-scale)) / 1.4 var(--font);
+  letter-spacing: 0.12em;
+  rotate: 8deg;
+  opacity: 0.85;
+}
+
+/* Suche und Filter: ein Suchfeld mit grauem Platzhaltertext, darunter die Technologien als gestrichelte Chips. */
+.wf-search {
+  display: block;
+  padding: 8px 12px;
+  border: 1px solid var(--wf-soft);
+  border-radius: 6px;
+  color: var(--wf-soft);
+  font-size: calc(13px * var(--text-scale));
+}
+
+.wf-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wf-chips li {
+  padding: 3px 12px;
+  border: 1px dashed var(--text);
+  border-radius: 999px;
+  font-size: calc(12px * var(--text-scale));
+}
+
+/* Der erste Chip ist „ausgewählt“: ausgefüllt, wie ein aktiver Filter. */
+.wf-chips li:first-child {
+  border-style: solid;
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* Drei Karten nebeneinander: Bildkasten und zwei Textbalken, der zweite kürzer. */
+.wf-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.wf-card {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--wf-soft);
+  border-radius: 6px;
+}
+
+.wf-image {
+  aspect-ratio: 4 / 3;
+}
+
+.wf-card i:last-child {
+  width: 60%;
+}
+
+/* Die echten Links unten im Fenster, als schlichte Knöpfe mit Rahmen. */
+.wf-page .project-links {
+  margin: 0;
+}
+
+.wf-button {
+  padding: 6px 14px;
+  border: 1.5px solid var(--text);
+  border-radius: 999px;
+  font-size: calc(13px * var(--text-scale));
+  text-decoration: none;
+}
+
+.wf-button:hover {
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* Ist neben dem Fenster kein Platz für Notizen, steht jede Notiz unter ihrem Teil, der Pfeil zeigt nach oben. */
+@media (max-width: 720px) {
+  .wf-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wf-part {
+    grid-column: 1;
+  }
+
+  /* Die Notiz steht im Fenster unter ihrem Teil. Den Rahmen links und rechts führe ich weiter, damit das Fenster ganz bleibt. */
+  .wf-row .wf-note {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: stretch;
+    flex-direction: row;
+    max-width: none;
+    margin: 0;
+    padding: 0 26px 16px;
+    border-inline: var(--wf-line);
+    text-align: left;
+    rotate: none;
+  }
+
+  /* Der Pfeil zeigt nach oben auf seinen Teil: um 90° gedreht und gespiegelt. */
+  .wf-row .wf-arrow {
+    width: calc(44px * var(--text-scale));
+    rotate: 90deg;
+    scale: 1 -1;
+  }
+
+  /* Neben dem Titel ist hier kein Platz für den Stempel. Er steht darum über dem Titel, nicht mehr schwebend. */
+  /* Am Handy steht der Stempel links über dem Titel. */
+  .wf-stamp {
+    align-self: flex-start;
+    margin: 0 0 14px 4px;
+    rotate: -4deg;
+  }
+
+  .wf-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .wf-card:nth-child(3) {
+    display: none;
+  }
+}
+
+/* ---------- Projektseite Währungsrechner ---------- */
+
+/* Die Seite (pages/currency-converter.tsx) bleibt weiß und schlicht. Farbe hat nur der Rechner selbst: ein brauner Tischrechner
+   wie aus den 70ern, mit bernsteinfarbenem Display und cremefarbenen Tasten. Die Farben stehen hier als Variablen. */
+.calc-page {
+  --calc-body: #6b4630;
+  --calc-body-dark: #4e311f;
+  --calc-cream: #f1e4cf;
+  --calc-key: #e6d6bb;
+  --calc-key-edge: #b9a27f;
+  --calc-accent: #c4652b;
+  --calc-accent-edge: #8a3f15;
+  --calc-screen: #241810;
+  --calc-amber: #ffb45a;
+  --calc-paper: #f1e5cf;
+  display: grid;
+  justify-items: center;
+}
+
+/* Abstand oben und unten: Das Menü steht schon über dem Inhalt (etwa 82px), darum oben und unten nur ein kleines Polster.
+   Ist der Bildschirm höher als der Inhalt, wächst der Bereich mit min-height bis zur Fensterhöhe ohne Menü und Footer (zusammen etwa 140px),
+   und align-content: center setzt den Rechner in die Mitte. So gibt es mehr Abstand nur, wenn der Platz da ist.
+   svh ist die Fensterhöhe ohne die ein- und ausklappenden Leisten am Handy. */
+/* Gilt für den Währungsrechner und den Bauplan des React-Portfolios. */
+:root .inner-page:has(.calc-page, .wf-page) {
+  display: grid;
+  align-content: center;
+  min-height: calc(100svh - 140px);
+  padding-block: 12px 24px;
+  box-sizing: border-box;
+}
+
+/* Das Gehäuse: oben etwas heller als unten, eine helle Kante oben und eine dunkle unten lassen es wie Kunststoff wirken. */
+.calc {
+  position: relative;
+  z-index: 1;
+  width: min(100%, calc(420px * var(--text-scale)));
+  padding: 22px 24px 26px;
+  border-radius: 26px;
+  background: linear-gradient(180deg, var(--calc-body), var(--calc-body-dark));
+  color: var(--calc-cream);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.16),
+    inset 0 -5px 0 rgb(0 0 0 / 0.22),
+    0 34px 60px -34px rgb(60 32 14 / 0.75);
+}
+
+/* Oben links die Kategorie wie ein Modellname, oben rechts der Solarstreifen. */
+.calc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.calc-brand {
+  margin: 0;
+  font: 500 calc(10px * var(--text-scale)) / 1.3 var(--font);
+  letter-spacing: 0.14em;
+  opacity: 0.75;
+}
+
+.calc-solar {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 4px;
+  background: #1c120b;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.6);
+}
+
+.calc-solar i {
+  width: 14px;
+  height: 12px;
+  background: linear-gradient(160deg, #4a3326, #23170f);
+}
+
+/* Das Display liegt vertieft im Gehäuse (Schatten innen). Die Schrift steht rechtsbündig wie auf einem Rechner. */
+.calc-display {
+  padding: 14px 16px 12px;
+  border-radius: 10px;
+  background: var(--calc-screen);
+  box-shadow:
+    inset 0 3px 8px rgb(0 0 0 / 0.7),
+    0 1px 0 rgb(255 255 255 / 0.12);
+  text-align: right;
+  /* Der leichte Schein um die Schrift ahmt die leuchtenden Ziffern alter Rechner nach. */
+  color: var(--calc-amber);
+  text-shadow: 0 0 8px rgb(255 160 60 / 0.55);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+.calc-display-sum {
+  margin: 0 0 4px;
+  font-size: calc(12px * var(--text-scale));
+  opacity: 0.6;
+}
+
+/* :root davor macht die Regel stärker als die allgemeinen Regeln für Überschriften. */
+:root .calc-title {
+  margin: 0;
+  font: 500 calc(clamp(22px, 6vw, 30px) * var(--text-scale)) / 1.15 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  letter-spacing: 0.02em;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+/* Der blinkende Strich hinter dem Titel, wie die Eingabemarke eines Rechners. */
+.calc-cursor {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.12em;
+  margin-left: 0.12em;
+  background: currentColor;
+  vertical-align: baseline;
+  animation: calc-blink 1.1s steps(1) infinite;
+}
+
+@keyframes calc-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+html[data-motion="off"] .calc-cursor {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calc-cursor {
+    animation: none;
+  }
+}
+
+.calc-text {
+  margin: 20px 2px 22px;
+  font-size: calc(14px * var(--text-scale));
+  line-height: 1.6;
+}
+
+.calc-text p {
+  margin: 0;
+}
+
+.calc-text p + p {
+  margin-top: 10px;
+  opacity: 0.75;
+}
+
+/* Die Tasten in einem Raster mit vier Spalten: die Technologien links, die „=“-Taste rechts über zwei Zeilen. */
+.calc-keys {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+
+.calc-keys-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(84px * var(--text-scale)), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Eine Taste: hell, unten eine dunklere Kante (box-shadow ohne Unschärfe), so wirkt sie erhaben. */
+.calc-key {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--calc-key);
+  color: var(--calc-body-dark);
+  box-shadow: 0 4px 0 var(--calc-key-edge);
+  font: 500 calc(13px * var(--text-scale)) / 1.2 var(--font);
+  text-align: center;
+}
+
+/* Die „=“-Taste in Orange ist ein Link. Beim Drücken sinkt sie um die Höhe ihrer Kante nach unten. */
+.calc-key-equals {
+  min-width: calc(72px * var(--text-scale));
+  height: 100%;
+  background: var(--calc-accent);
+  color: var(--calc-cream);
+  box-shadow: 0 4px 0 var(--calc-accent-edge);
+  text-decoration: none;
+  transition:
+    translate 0.08s,
+    box-shadow 0.08s;
+}
+
+.calc-key-equals span {
+  font-size: calc(28px * var(--text-scale));
+  line-height: 1;
+}
+
+.calc-key-equals small {
+  font-size: calc(10px * var(--text-scale));
+  opacity: 0.85;
+}
+
+.calc-key-equals:hover {
+  filter: brightness(1.08);
+}
+
+.calc-key-equals:active {
+  translate: 0 3px;
+  box-shadow: 0 1px 0 var(--calc-accent-edge);
+}
+
+/* Der Papierstreifen kommt unten aus dem Rechner: etwas schmaler, Schreibmaschinenschrift, unten gezackt abgerissen. */
+/* Die Hülle trägt den Schatten des Streifens. drop-shadow folgt der Form samt Zacken, box-shadow würde clip-path abschneiden.
+   So hebt sich das helle Papier auch auf der weißen Seite deutlich ab. */
+.calc-tape-shadow {
+  width: min(86%, calc(340px * var(--text-scale)));
+  margin-top: -6px;
+  filter: drop-shadow(0 1px 1px rgb(60 32 14 / 0.35)) drop-shadow(0 10px 16px rgb(60 32 14 / 0.22));
+}
+
+.calc-tape {
+  padding: 26px 22px 30px;
+  background: var(--calc-paper);
+  color: #2e2016;
+  font: calc(13px * var(--text-scale)) / 1.7 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* Die Zacken: ein Vieleck mit vielen kleinen Spitzen an der Unterkante. */
+  clip-path: polygon(
+    0 0, 100% 0, 100% calc(100% - 6px),
+    95% 100%, 90% calc(100% - 6px), 85% 100%, 80% calc(100% - 6px), 75% 100%, 70% calc(100% - 6px),
+    65% 100%, 60% calc(100% - 6px), 55% 100%, 50% calc(100% - 6px), 45% 100%, 40% calc(100% - 6px),
+    35% 100%, 30% calc(100% - 6px), 25% 100%, 20% calc(100% - 6px), 15% 100%, 10% calc(100% - 6px),
+    5% 100%, 0 calc(100% - 6px)
+  );
+}
+
+:root .calc-tape h2 {
+  margin: 0 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed #a88d66;
+  font: inherit;
+  letter-spacing: 0.08em;
+  color: #6b4630;
+}
+
+.calc-tape ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Jede Zeile beginnt mit „+“, wie eine Position, die zusammengezählt wird. */
+.calc-tape li {
+  position: relative;
+  padding-left: 1.6em;
+}
+
+.calc-tape li::before {
+  content: "+";
+  position: absolute;
+  left: 0;
+  color: var(--calc-accent);
+}
+
+.calc-tape-total {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px dashed #a88d66;
+  font-weight: 700;
+}
+
+/* Im dunklen Modus wird die ganze Seite umgedreht (invert). Den Rechner und den Streifen drehe ich zurück,
+   damit sie in beiden Modi braun bleiben. Nur die Seite drumherum wird dunkel. */
+html[data-theme="dark"] :is(.calc, .calc-tape) {
+  filter: invert(1);
+}
+
+/* Im dunklen Modus würde invert den braunen Schatten in einen hellen Schein verwandeln. Auf Schwarz braucht es keinen Schatten. */
+html[data-theme="dark"] .calc-tape-shadow {
+  filter: none;
+}
+
 /* ---------- Projektseite mori ---------- */
 
 /* Die Seite von mori (pages/mori.tsx) ist aufgebaut wie meine anderen Projektseiten und lehnt sich nur an den Stil von mori an.
@@ -2477,13 +3079,22 @@ html:has(.mori-layout) {
   }
 }
 
-/* Die Technologien als runde Pillen wie in mori, mit einem hellen Glanz oben an der Kante. */
-.mori-tech li {
-  border-radius: 999px;
-  padding: 8px 16px;
-  box-shadow:
-    inset 0 1px 0 #fff,
-    0 6px 14px -8px rgb(0 0 0 / 0.35);
+/* Die Technologien als schlichter Fließtext, getrennt durch einen Punkt. Keine Rahmen, damit die Karte ruhig bleibt.
+   Den Punkt setze ich mit ::after hinter jedes Wort außer dem letzten. */
+.mori-tech {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: calc(14px * var(--text-scale));
+  line-height: 1.7;
+}
+
+.mori-tech li:not(:last-child)::after {
+  content: "·";
+  margin-inline: 8px;
+  color: var(--muted);
 }
 
 /* Die Skills: eine schlichte Liste, jeder Punkt beginnt mit einem kurzen Strich (::before) statt einem Aufzählungspunkt. */

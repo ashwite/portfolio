@@ -8,11 +8,17 @@ import { T } from "../shared/language";
 import { ProjectLinks } from "../shared/project-links";
 import { projects, type Project } from "../projects/all";
 import { MoriPage } from "./mori";
+import { CurrencyConverterPage } from "./currency-converter";
+import { ReactPortfolioPage } from "./react-portfolio";
 
 // Ich ordne hier jeder Projekt-ID ihre eigene Seite zu. Fehlt eine ID, gilt die Standardseite.
 // ComponentType<{ project: Project }> heißt: eine React-Komponente, die das Projekt als Eigenschaft bekommt.
 const projectPages: Record<string, ComponentType<{ project: Project }>> = {
   mori: MoriPage,
+  // Der Währungsrechner hat die ID "1".
+  "1": CurrencyConverterPage,
+  // Das React-Portfolio hat die ID "2".
+  "2": ReactPortfolioPage,
 };
 
 // Ich suche das Projekt anhand der ID aus der Adresse und zeige seine Seite.

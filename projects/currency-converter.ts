@@ -7,16 +7,16 @@ export const currencyConverter: Project = {
   id: "1",
   title: "Währungsrechner",
   shortDescription:
-    "Eine Java-Anwendung zur Verarbeitung verschiedener Währungen mit Datenbanken und REST-Schnittstellen.",
+    "Eine Java-Anwendung zur Umrechnung von Währungen, die Wechselkurse über REST-Schnittstellen bezieht und in einer Datenbank verwaltet.",
   longDescription:
-    "Im Ausbildungsprojekt habe ich einen Währungsrechner mit Java entwickelt. Dabei habe ich mit Datenbanken und REST-Schnittstellen gearbeitet.",
+    "Entstanden im Rahmen meiner Ausbildung. Im Mittelpunkt standen eine klar strukturierte Programmlogik, die Anbindung externer Schnittstellen und eine saubere Datenhaltung mit SQL.",
   status: "gemacht",
   technologies: ["Java", "SQL", "REST API"],
   gitlabLink: "https://gitlab.com/ashwite/waehrungsrechner",
   lessonsLearned: [
-    "Programmlogik in Java strukturieren.",
-    "Daten aus Schnittstellen verarbeiten.",
-    "Mit Datenbanken arbeiten.",
+    "Strukturierte, wartbare Programmlogik in Java",
+    "Anbindung und Verarbeitung von REST-Schnittstellen",
+    "Datenmodellierung und Abfragen mit SQL",
   ],
   image: currencyConverterImage,
   category: "JAVA-ENTWICKLUNG",
