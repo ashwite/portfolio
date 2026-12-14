@@ -752,7 +752,7 @@ a.button:focus-visible {
   padding: 10px 14px;
   /* Ich setze mit border die Rahmenlinie. */
   border: 1px solid var(--line);
-  font: 12px var(--font);
+  font: calc(12px * var(--text-scale)) var(--font);
 }
 
 .home-projects .work {
@@ -2018,7 +2018,7 @@ html:has(.mori-layout) {
 /* Der Titel steht in der Pixelschrift von mori. :root davor macht die Regel stärker als die allgemeinen Regeln für Überschriften. */
 :root .mori-head .mori-title {
   margin: 0;
-  font: 500 clamp(64px, 13vw, 160px) / 1 "Bitcount Grid Double", var(--font);
+  font: 500 calc(clamp(64px, 13vw, 160px) * var(--text-scale)) / 1 "Bitcount Grid Double", var(--font);
   letter-spacing: 0;
 }
 
@@ -2100,14 +2100,16 @@ html:has(.mori-layout) {
   --tilt: 0deg;
   --sheen: rgb(60 201 184 / 0.4);
   --glow: rgb(60 201 184 / 0.45);
-  /* So breit wie die vorderste Karte der Spirale: cardWidth 200 mal centerScale 1.15 in pages/mori.tsx. */
-  width: min(230px, 100%);
+  /* So breit wie die vorderste Karte der Spirale: cardWidth 200 mal centerScale 1.15 in pages/mori.tsx.
+     Mit + und − wächst die Karte mit der Schrift mit, sonst würde größerer Text in der schmalen Karte zu eng umbrechen.
+     Höchstens 300px breit, damit eine Karte bei größter Schrift nicht über den Bildschirmrand ragt. */
+  width: min(calc(230px * var(--text-scale)), 300px, 100%);
   box-sizing: border-box;
   position: relative;
   z-index: 1;
   overflow: hidden;
   padding: 16px 18px;
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale));
   line-height: 1.6;
   /* Durchsichtig wie Milchglas: ein Hauch Weiß, dahinter verschwimmen Hintergrund und Bilder (backdrop-filter).
      So bleibt der Text lesbar, auch wenn eine Karte der Spirale hinter der Karteikarte vorbeizieht. */
@@ -2180,7 +2182,11 @@ html:has(.mori-layout) {
 
 .mori-card-xp {
   --tilt: -2deg;
-  --shift: -40px;
+  /* Mit größerer Schrift wird der Titel breiter: Sein rechter Rand wandert um etwa 195px pro voller Stufe nach rechts (gemessen).
+     Die Karte rückt genauso weit mit, so bleibt ihr Abstand zum „i“ bei jeder Schriftgröße gleich wie bei normaler Schrift (-40px).
+     min() begrenzt das nach Fensterbreite (gemessen bei 1024 und 1280px): Auf kleineren Bildschirmen ragt die Karte sonst
+     bei größter Schrift über den rechten Rand. Dann darf sie lieber etwas über dem Titel liegen. */
+  --shift: min(calc(-40px + (var(--text-scale) - 1) * 195px), calc(38.7vw - 379px));
   grid-column: 9 / 13;
   grid-row: 2;
   justify-self: start;
@@ -2194,7 +2200,7 @@ html:has(.mori-layout) {
 }
 
 .mori-head-link {
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale));
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -2218,7 +2224,7 @@ html:has(.mori-layout) {
 
 /* In der Beschreibung steht der Kurztext etwas größer, der Langtext darunter mit kleinem Abstand. */
 .mori-card .page-lead {
-  font-size: 16px;
+  font-size: calc(16px * var(--text-scale));
   line-height: 1.5;
 }
 
@@ -2386,7 +2392,7 @@ html:has(.mori-layout) {
 .mori-skills li {
   position: relative;
   padding-inline-start: 16px;
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale));
   line-height: 1.45;
 }
 
