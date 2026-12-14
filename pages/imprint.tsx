@@ -4,6 +4,14 @@ import { PageHeading } from "../shared/layout";
 import { T } from "../shared/language";
 import { owner } from "../shared/owner";
 
+declare global {
+  namespace JSX {
+    interface IntrinsicElements {
+      [elementName: string]: any;
+    }
+  }
+}
+
 // Ich nenne mich als Anbieterin nach § 5 DDG und § 18 Abs. 1 MStV. Die Angaben kommen aus shared/owner.ts.
 export function Imprint() {
   return (
