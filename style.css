@@ -668,6 +668,23 @@ body::before {
   opacity: 0.85;
 }
 
+/* Kann der Browser Animationen an die Scrollposition koppeln, wächst der Balken ganz ohne JavaScript mit:
+   animation-timeline: scroll() lässt die Animation nicht nach Zeit, sondern nach Scrollstrecke laufen.
+   Ältere Browser nehmen weiter --page-progress aus shared/effects.tsx. */
+@supports (animation-timeline: scroll()) {
+  body::before {
+    transform: scaleX(0);
+    animation: page-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes page-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
 /* Ich nutze die von React gesetzten Klassen, um sichtbare Inhalte einzublenden. */
 .scroll-item {
   /* Ich setze mit opacity die Deckkraft. */
@@ -1095,22 +1112,25 @@ body {
 /* ---------- Projektfenster ---------- */
 
 /* Ich verteile die Projektbilder frei in dieser Fläche. Ihre Plätze kommen aus windowSpots in homepage/projects.tsx.
-   Die Fläche hat am PC 700 × 410 px. aspect-ratio hält dieses Verhältnis auch auf schmalen Bildschirmen: Am Handy wird die ganze
+   Die Fläche hat am PC 1000 × 830 px: Oben in der Mitte steht der Text, die Fetzen liegen links, rechts und darunter. aspect-ratio hält dieses Verhältnis auch auf schmalen Bildschirmen: Am Handy wird die ganze
    Collage einfach kleiner und sieht genau so aus wie am PC. container-type macht die Fläche zum Maßstab für cqw,
    damit können die Fetzen ihre Höhe in Prozent der Flächenbreite angeben. */
 .project-windows {
   position: relative;
   container-type: inline-size;
   /* Ich messe die Bilder in Prozent dieser Fläche. max-width hält sie gleich groß, auch wenn die Seite breiter wird. */
-  max-width: 700px;
+  max-width: 1000px;
   margin-inline: auto;
-  aspect-ratio: 700 / 410;
+  aspect-ratio: 1000 / 830;
   margin-top: 40px;
+  /* Beim Suchen verschwinden Fetzen und der Stoff baut sich neu. Der Browser würde dabei versuchen, die Seite an einem
+     dieser Teile festzuhalten (Scroll-Anker), und ein Stück springen. overflow-anchor: none nimmt die Fläche als Anker raus. */
+  overflow-anchor: none;
 }
 
 /* Ab dem vierten Projekt brauche ich eine zweite Reihe und mache die Fläche höher. */
 .project-windows[data-rows="2"] {
-  aspect-ratio: 700 / 780;
+  aspect-ratio: 1000 / 1050;
 }
 
 /* Ich zeige jedes Projekt nur als sein Bild, ohne Rahmen und Schatten. Das Raster mit einer Spalte hält das Bild in der Breite seines Platzes. */
@@ -1203,20 +1223,127 @@ body {
   scale: 1;
 }
 
+/* Ich setze den Text in die mittleren 40 % der Breite und in die obere Hälfte, genau zwischen den linken und rechten Fetzen.
+   42cqw sind am PC 420px. So liegt er mit und ohne Bewegung von Anfang an frei. */
 .project-windows-hint {
   position: absolute;
-  inset: 0;
+  inset: 0 30% auto;
+  height: 42cqw;
   display: grid;
   place-items: center;
   margin: 0;
-  /* Der Satz ist lang. Mit etwas Abstand an den Seiten lasse ich ihn in kurze, gut lesbare Zeilen umbrechen. */
-  padding: 0 6%;
+  padding: 0;
   /* Ich nehme 300, das ist Outfit Light. min() mit 3.6cqw lässt die Schrift mit der Fläche schrumpfen, damit der Satz
      auch am Handy hinter die kleineren Fetzen passt. */
   font: 300 calc(min(clamp(18px, 2vw, 27px), 3.6cqw) * var(--text-scale)) / 1.2 var(--font);
   color: #9a9a9a;
   text-align: center;
   pointer-events: none;
+}
+
+/* Meine Suche über dem Hinweis: nur grauer Text „projekte durchsuchen…“, ohne Rahmen und Fläche, in der Schrift des Hinweises.
+   Der Hinweis lässt Klicks durch (pointer-events: none), das Suchfeld muss sie aber annehmen. */
+.project-search {
+  display: block;
+  width: 100%;
+  margin: 0 0 0.6em;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: #5a5a5a;
+  text-align: center;
+  pointer-events: auto;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+/* Name und Doodle-Pfeil neben jedem Fetzen. Lage und Richtung setzt homepage/projects.tsx (labelSpots).
+   Sie fangen keine Klicks ab, damit man darunter weiter Fetzen ziehen kann. Die Schrift wächst wie der Hinweis mit der Fläche. */
+.project-label {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  font: 400 calc(min(clamp(16px, 1.7vw, 22px), 3.2cqw) * var(--text-scale)) / 1 var(--font);
+  color: #6f6f6f;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Der Pfeil: dünne, runde Striche wie mit dem Stift. */
+.project-label-arrow {
+  flex: none;
+  width: 3.2em;
+  height: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Zeigt der Pfeil nach oben, steht er über dem Namen und ist um 90° gedreht. */
+.project-label.is-up {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.project-label.is-up .project-label-arrow {
+  rotate: 70deg;
+  margin-left: 0.6em;
+}
+
+/* Zeigt der Pfeil nach unten, steht er unter dem Namen und ist andersherum gedreht. */
+.project-label.is-down {
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  /* Ich hänge den Namen mit seiner Unterkante an top: translate -100 % schiebt ihn um seine eigene Höhe nach oben.
+     So zeigt die Pfeilspitze immer auf den Fetzen, auch wenn Schrift oder Pfeil am Handy verhältnismäßig größer sind. */
+  translate: 0 -100%;
+}
+.project-label.is-down .project-label-arrow {
+  rotate: -70deg;
+  margin-left: 0.6em;
+}
+
+/* Zeigt er nach rechts, steht er hinter dem Namen und ist gespiegelt. */
+.project-label.is-right {
+  flex-direction: row-reverse;
+}
+.project-label.is-right .project-label-arrow {
+  scale: -1 1;
+}
+
+/* Am Handy zoomt Safari in die Seite, sobald man ein Feld mit weniger als 16 px Schrift antippt.
+   Darum bekommt das Suchfeld auf Touch-Geräten mindestens 16 px. */
+@media (pointer: coarse) {
+  .project-search {
+    font-size: max(16px, 1em);
+    /* Mit 16 px passt „projekte durchsuchen...“ am Handy nicht in die schmale Textspalte. Darum lasse ich nur das Feld
+       nach beiden Seiten um 30 % über die Spalte hinausragen. Links und rechts ist dort noch Platz zwischen den Fetzen. */
+    width: 160%;
+    margin-inline: -30%;
+  }
+}
+
+/* Der Platzhalter „projekte durchsuchen…“ im selben Grau wie der Hinweis. */
+.project-search::placeholder {
+  color: #9a9a9a;
+  opacity: 1;
+}
+
+/* Kein blauer Rahmen beim Anklicken. Wer mit der Tastatur hinspringt, sieht stattdessen eine feine Linie darunter. */
+.project-search:focus {
+  outline: none;
+}
+.project-search:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Das Kreuz zum Leeren, das Safari und Chrome in Suchfelder setzen, lasse ich weg. Escape leert das Feld trotzdem. */
+.project-search::-webkit-search-cancel-button {
+  -webkit-appearance: none;
 }
 
 /* Auf Touch-Geräten soll ein senkrechtes Wischen über den Fetzen weiter die Seite scrollen, sonst käme man am Handy
@@ -1229,21 +1356,6 @@ body {
 
 /* ---------- Projekte ohne Bewegung ---------- */
 
-/* Steht die Bewegung still, kann man die Fetzen nicht wegziehen. Darum mache ich die Fläche breiter und höher
-   und lasse den Text oben in der Mitte frei: Die Fetzen liegen links, rechts und darunter (Plätze aus stillSpots in homepage/projects.tsx).
-   Am PC ist die Fläche 1000 × 830 px, auf schmalen Bildschirmen wird sie im selben Verhältnis kleiner. */
-html[data-motion="off"] .project-windows {
-  max-width: 1000px;
-  aspect-ratio: 1000 / 830;
-}
-
-/* Ich setze den Text in die mittleren 40 % der Breite und in die obere Hälfte, genau zwischen den linken und rechten Fetzen.
-   42cqw sind am PC 420px. */
-html[data-motion="off"] .project-windows-hint {
-  inset: 0 30% auto;
-  height: 42cqw;
-  padding: 0;
-}
 
 /* Ohne Ziehen zeige ich über den Fetzen die normale Zeigehand eines Links, und ein Finger scrollt wieder ganz normal die Seite. */
 html[data-motion="off"] .project-window {
@@ -1259,14 +1371,17 @@ html[data-motion="off"] .project-window {
   pointer-events: none;
 }
 
-/* Sobald der Stoff gezeichnet ist, mache ich die echten Fenster unsichtbar. Sie bleiben aber klickbar
-   und für Screenreader lesbar. Mit der Tastatur angesteuert zeige ich das echte Fenster samt Fokusrahmen. */
-.silk-on .project-window {
+/* Sobald der Stoff gezeichnet ist (silk-on), mache ich die echten Fenster unsichtbar. Sie bleiben aber klickbar
+   und für Screenreader lesbar. Solange der Stoff noch aufgebaut wird (silk-wait), sind sie auch schon unsichtbar:
+   So blitzen die glatten Bilder nie kurz auf, man sieht von Anfang an nur den zerknitterten Stoff.
+   Die Regel muss stärker sein als „html[data-motion="off"] .scroll-item.is-visible“, die sonst opacity: 1 setzt.
+   :is() zählt so stark wie sein stärkster Eintrag, darum hebt „.project-window.scroll-item.is-visible“ darin die ganze Regel an. */
+.project-windows:is(.silk-on, .silk-wait) :is(.project-window, .project-window.scroll-item.is-visible) {
   opacity: 0;
 }
 
 /* Steuert man ein Poster mit der Tastatur an, zeige ich das echte Fenster wieder, damit man den Fokus sieht. */
-.silk-on .project-window:focus-visible {
+.project-windows:is(.silk-on, .silk-wait) :is(.project-window, .project-window.scroll-item.is-visible):focus-visible {
   opacity: 1;
 }
 
@@ -1565,6 +1680,74 @@ html[data-motion="off"] .project-window {
   pointer-events: none;
 }
 
+/* Die Hülle um das Blatt. Sie ist der Bezugspunkt für die Sticker daneben. */
+.doodle-sheet {
+  position: relative;
+}
+
+/* Herz, Stern und Smiley stehen untereinander links neben dem Blatt. right: 100% setzt sie direkt an seinen linken Rand,
+   der Abstand kommt dazu. So bleibt das Blatt genau in der Mitte. */
+.doodle-stickers {
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  translate: 0 -50%;
+  margin-right: clamp(10px, 3vw, 28px);
+  display: grid;
+  gap: 14px;
+}
+
+/* Die Sticker sind schlichte Striche im Stil des Stifts, ohne Fläche und Rahmen. */
+.doodle-stickers button {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #1a1a1a;
+  cursor: pointer;
+  transition: scale 0.15s ease, rotate 0.15s ease;
+}
+
+.doodle-stickers svg {
+  display: block;
+  width: calc(26px * var(--text-scale));
+  height: calc(26px * var(--text-scale));
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Beim Drüberfahren wackelt der Sticker kurz, als wolle er aufs Blatt. */
+.doodle-stickers button:hover:enabled {
+  scale: 1.15;
+  rotate: -8deg;
+}
+
+/* Am Handy ist links vom Blatt kein Platz. Dort stelle ich die Sticker in die Reihe neben das Blatt
+   und mache das Blatt um ihre Breite schmaler. Beides zusammen steht dann in der Mitte. */
+@media (max-width: 600px) {
+  .doodle-sheet {
+    display: flex;
+    align-items: center;
+  }
+  .doodle-stickers {
+    position: static;
+    translate: none;
+    margin-right: 12px;
+  }
+  .doodle-sheet .doodle-paper {
+    width: min(380px, calc(82vw - 40px));
+  }
+}
+
+/* Während der Flieger fliegt, sind die Sticker grau. */
+.doodle-stickers button:disabled {
+  color: #b0b0b0;
+  cursor: default;
+}
+
 /* Ich setze die Knöpfe unter dem Blatt nebeneinander. */
 .doodle-actions {
   display: flex;
@@ -1597,6 +1780,14 @@ html[data-motion="off"] .project-window {
   height: 44px;
   width: auto;
   filter: drop-shadow(0 4px 4px rgb(0 0 0 / 0.15));
+}
+
+/* Mein kurzer Hinweis nach „senden an anni“: klein und grau unter der Vorschau. */
+.doodle-mail-note {
+  margin: 0;
+  max-width: 34ch;
+  font: 300 calc(13px * var(--text-scale)) / 1.35 var(--font);
+  color: #8a8a8a;
 }
 
 /* Ich gestalte den Teilen-Knopf wie einen schlichten Textlink. */
@@ -1919,7 +2110,8 @@ html[data-motion="off"] .project-window {
 }
 
 /* Ich mache die Knöpfe zu schlichtem schwarzem Text, ohne Fläche und Rahmen. font: inherit übernimmt die Schrift der Leiste. */
-.corner-bar button {
+.corner-bar button,
+.corner-bar a {
   padding: 0;
   border: 0;
   background: none;
@@ -1935,7 +2127,8 @@ html[data-motion="off"] .project-window {
 }
 
 /* Beim Drüberfahren unterstreiche ich den Knopf, wie die Menülinks oben. */
-.corner-bar button:hover:enabled {
+.corner-bar button:hover:enabled,
+.corner-bar a:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -2822,8 +3015,10 @@ html:has(.mori-layout) {
   /* Durchsichtig wie Milchglas: ein Hauch Weiß, dahinter verschwimmen Hintergrund und Bilder (backdrop-filter).
      So bleibt der Text lesbar, auch wenn eine Karte der Spirale hinter der Karteikarte vorbeizieht. */
   background: rgb(255 255 255 / 0.25);
-  backdrop-filter: blur(14px) saturate(1.2);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  /* 10px statt 14px: Der Unschärfe-Filter muss in jedem Bild neu rechnen, weil die Spirale dahinter läuft.
+     Je kleiner der Radius, desto weniger Pixel mischt er. Der Milchglas-Look bleibt. */
+  backdrop-filter: blur(10px) saturate(1.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
   border: 1px solid var(--line);
   border-radius: 10px;
   box-shadow:

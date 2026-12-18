@@ -1,6 +1,7 @@
 // Mein Bereich Lebenslauf: meine Stationen, die ich beim Scrollen wie mit Filzstift markieren lasse.
 
 import { T } from "../shared/language";
+import { setStyle } from "../shared/style-cache";
 
 // Wie lang ein Strich wirklich auf dem Bildschirm ist (px). Die SVGs sind gedehnt (preserveAspectRatio="none")
 // und der Strich bleibt gleich dick (non-scaling-stroke). Dadurch misst das Strichmuster in Bildschirm-Pixeln,
@@ -36,7 +37,8 @@ export function drawCvDoodles() {
   document.querySelectorAll<HTMLElement>(".cv-doodles .cv-row").forEach((row) => {
     const top = row.getBoundingClientRect().top;
     const draw = Math.min(1, Math.max(0, (innerHeight * 0.85 - top) / (innerHeight * 0.4)));
-    row.style.setProperty("--draw", draw.toFixed(3));
+    // Nur schreiben, wenn sich etwas geändert hat. Fertig gezeichnete Zeilen kosten beim Scrollen so nichts mehr.
+    setStyle(row, "--draw", draw.toFixed(2));
   });
 }
 // ---------- Lebenslauf ----------

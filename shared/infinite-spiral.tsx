@@ -7,6 +7,7 @@
 // requestAnimationFrame rechnet das in jedem Bild neu, ohne dass React neu zeichnen muss: Ich schreibe die Werte direkt in style.
 
 import { useEffect, useMemo, useRef, type CSSProperties, type PointerEvent } from "react";
+import { setStyle } from "./style-cache";
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 // Rest einer Division, der auch für negative Zahlen positiv bleibt. So läuft die Spirale in beide Richtungen endlos weiter.
@@ -161,6 +162,16 @@ export function InfiniteSpiral({
       const fadeStart = clamp(1 - edgeFade, 0, 0.98);
       const turnSize = Math.max(cardsPerTurn, 1);
 
+      // Ist die Spirale nicht zu sehen, rechne ich nichts. Die Schleife läuft weiter, damit sie beim Zurückkommen gleich da ist.
+      if (!visibleRef.current) {
+        frameId = requestAnimationFrame(render);
+        return;
+      }
+
+      // Erst alle Karten rechnen, dann schreiben. Die Stapelreihenfolge (z-index) vergebe ich als Rang 1, 2, 3 …
+      // statt als Tiefe × 100000: Der Rang ändert sich nur, wenn zwei Karten wirklich die Plätze tauschen,
+      // die Tiefe dagegen in jedem Bild. Jede Änderung am z-index lässt den Browser die Ebenen neu sortieren.
+      const cards: { card: HTMLElement; transform: string; opacity: number; blur: number; depth: number }[] = [];
       cardRefs.current.forEach((card, index) => {
         if (!card) return;
         let offset = index - progressRef.current;
@@ -178,11 +189,25 @@ export function InfiniteSpiral({
         const visualScale = scale * depthScale;
         const depth = (z / Math.max(responsiveRadius, 1) + 1) / 2;
         const blur = edgeBlur * smoothstep(0.35, 1, edge);
-        card.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${offset * verticalSpacing * fit}px, 0) rotateZ(${cardTilt}deg) scale(${visualScale})`;
-        card.style.opacity = opacity.toFixed(3);
-        card.style.filter = blur > 0.01 ? `blur(${blur.toFixed(2)}px)` : "none";
-        card.style.zIndex = String(Math.round(depth * 100000) + index);
-        card.style.pointerEvents = opacity > 0.25 ? "auto" : "none";
+        cards.push({
+          card,
+          transform: `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${(offset * verticalSpacing * fit).toFixed(1)}px, 0) rotateZ(${cardTilt}deg) scale(${visualScale.toFixed(4)})`,
+          opacity,
+          blur,
+          depth: depth + index * 1e-6,
+        });
+      });
+      const ranks = [...cards].sort((a, b) => a.depth - b.depth);
+      ranks.forEach((entry, rank) => {
+        const { card, transform, opacity, blur } = entry;
+        setStyle(card, "transform", transform);
+        setStyle(card, "opacity", opacity.toFixed(2));
+        // Die Unschärfe runde ich auf ganze Pixel. Jede neue Unschärfe muss die Karte neu malen, so passiert das
+        // nur noch ein paar Mal pro Umlauf statt in jedem Bild. Mit dem Auge sieht man die Stufen nicht.
+        const px = Math.round(blur);
+        setStyle(card, "filter", px > 0 ? `blur(${px}px)` : "none");
+        setStyle(card, "z-index", String(rank + 1));
+        setStyle(card, "pointer-events", opacity > 0.25 ? "auto" : "none");
       });
 
       frameId = requestAnimationFrame(render);

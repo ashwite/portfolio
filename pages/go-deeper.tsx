@@ -1,4 +1,4 @@
-// Meine Seite „go deeper“ unter /go-deeper. Ich verlinke sie im Footer.
+// Meine Seite „go deeper“ unter /go-deeper. Ich verlinke sie mit dem ø unten rechts (shared/corner.tsx) und nenne sie in der Begrüßung.
 // Sie ist für alle, die mich vielleicht einstellen wollen und lieber eine ruhige Seite lesen als durch Effekte zu scrollen:
 // Hier steht der ganze Inhalt der Startseite noch einmal als schlichter Text. Wer ich bin, was ich mache, was ich gemacht habe.
 // Lebenslauf, Kenntnisse, Projekte und Kontakt lese ich aus denselben Daten wie die Startseite. So bleibt beides immer gleich.

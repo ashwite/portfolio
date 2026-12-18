@@ -1,4 +1,4 @@
-// Mein Footer ganz unten auf jeder Seite, mit go deeper, Datenschutz und Impressum.
+// Mein Footer ganz unten auf jeder Seite, mit Datenschutz und Impressum. go deeper erreicht man über das ø unten rechts.
 
 import { Link } from "react-router-dom";
 import { usePage } from "../shared/layout";
@@ -13,7 +13,6 @@ export function Footer() {
       <nav className="footer-navigation" aria-label="Rechtliches">
         {/* Das Jahr kommt aus dem aktuellen Datum, so muss ich es nie von Hand anpassen. */}
         <span className="footer-copy">© {new Date().getFullYear()}</span>
-        <Link to="/go-deeper">go deeper</Link>
         <Link to="/datenschutz">
           <T>Datenschutz</T>
         </Link>

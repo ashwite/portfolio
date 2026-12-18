@@ -5,6 +5,12 @@ import { useLocation } from "react-router-dom";
 import { usePage, type PageName } from "./layout";
 import { drawCvDoodles } from "../homepage/cv";
 import { usePreferences } from "./language";
+import { setStyle, forgetStyles } from "./style-cache";
+
+// Kann der Browser den Fortschrittsbalken selbst an die Scrollposition koppeln (animation-timeline in style.css),
+// brauche ich dafür kein JavaScript. Das spart bei jedem Scrollen ein Neuberechnen der Stile der ganzen Seite,
+// denn --page-progress steht auf html und wird an jedes Element vererbt.
+const cssProgress = typeof CSS !== "undefined" && CSS.supports("animation-timeline: scroll()");
 
 // Ich bündele hier die Aufgaben, die beim Seitenwechsel und beim Scrollen die ganze Seite betreffen.
 export function PageEffects() {
@@ -69,8 +75,10 @@ export function PageEffects() {
     // Ich teile die bisher gescrollte Strecke durch die maximal mögliche Strecke.
     // So erhält der CSS-Fortschrittsbalken einen Wert zwischen 0 und 1.
     const update = () => {
-      const max = document.documentElement.scrollHeight - innerHeight;
-      document.documentElement.style.setProperty("--page-progress", String(max > 0 ? scrollY / max : 0));
+      if (!cssProgress) {
+        const max = document.documentElement.scrollHeight - innerHeight;
+        document.documentElement.style.setProperty("--page-progress", String(max > 0 ? scrollY / max : 0));
+      }
       if (reduce) return;
       updateScenes();
     };
@@ -115,23 +123,30 @@ function sceneFocus(distance: number) {
 // Ich setze bei jedem Scrollen für jede Szene --focus. style.css liest den Wert und blendet die Szene damit ein oder aus.
 function updateScenes() {
   // Der Schriftzug steht ganz oben und kann nie in die Fenstermitte scrollen. Darum blende ich ihn einfach mit der Scrollstrecke aus.
+  // Ich messe zuerst alle Szenen und schreibe danach. So muss der Browser das Layout nur einmal pro Bild rechnen.
+  // setStyle schreibt nur geänderte Werte: Eine Szene, die ganz sichtbar oder ganz weg ist, kostet beim Scrollen nichts mehr.
+  // Zwei Nachkommastellen reichen fürs Auge und sparen viele kleine Schreibvorgänge.
   const hero = document.querySelector<HTMLElement>(".start-page .title-main");
-  hero?.style.setProperty("--focus", sceneFocus(scrollY / innerHeight + 0.1).toFixed(3));
   const hello = document.querySelector<HTMLElement>(".home-hello-scene");
-  if (hello) {
-    const focus = sceneFocus(sceneDistance(hello));
-    hello.style.setProperty("--focus", focus.toFixed(3));
-    // Ich lasse die Begrüßung wachsen, während sie in die Mitte kommt, und danach wieder schrumpfen (von 85 % bis 105 %).
-    hello.style.setProperty("--hello-scale", (0.85 + 0.2 * focus).toFixed(3));
-  }
   const windows = document.querySelector<HTMLElement>(".home-projects .project-windows");
-  windows?.style.setProperty("--focus", sceneFocus(sceneDistance(windows)).toFixed(3));
+  const skills = document.querySelector<HTMLElement>(".skills-stage");
+  const about = document.querySelector<HTMLElement>(".home-about-scene");
+  const heroFocus = sceneFocus(scrollY / innerHeight + 0.1);
+  const helloFocus = hello ? sceneFocus(sceneDistance(hello)) : 0;
+  const windowsFocus = windows ? sceneFocus(sceneDistance(windows)) : 0;
+  const skillsFocus = skills ? sceneFocus(sceneDistance(skills)) : 0;
+  const aboutFocus = about ? sceneFocus(sceneDistance(about)) : 0;
+  if (hero) setStyle(hero, "--focus", heroFocus.toFixed(2));
+  if (hello) {
+    setStyle(hello, "--focus", helloFocus.toFixed(2));
+    // Ich lasse die Begrüßung wachsen, während sie in die Mitte kommt, und danach wieder schrumpfen (von 85 % bis 105 %).
+    setStyle(hello, "--hello-scale", (0.85 + 0.2 * helloFocus).toFixed(3));
+  }
+  if (windows) setStyle(windows, "--focus", windowsFocus.toFixed(2));
   // Die Tunnel-Bühne klebt beim Scrollen in der Mitte fest und bleibt dann ganz sichtbar.
   // Am Ende lasse ich die Kritzeleien im Lebenslauf passend zur Scrollposition zeichnen.
-  const skills = document.querySelector<HTMLElement>(".skills-stage");
-  skills?.style.setProperty("--focus", sceneFocus(sceneDistance(skills)).toFixed(3));
-  const about = document.querySelector<HTMLElement>(".home-about-scene");
-  about?.style.setProperty("--focus", sceneFocus(sceneDistance(about)).toFixed(3));
+  if (skills) setStyle(skills, "--focus", skillsFocus.toFixed(2));
+  if (about) setStyle(about, "--focus", aboutFocus.toFixed(2));
   drawCvDoodles();
 }
 // Ich lösche alle Werte, die updateScenes und drawCvDoodles direkt an die Elemente geschrieben haben.
@@ -143,5 +158,6 @@ function resetScenes() {
       el.style.removeProperty("--focus");
       el.style.removeProperty("--hello-scale");
       el.style.removeProperty("--draw");
+      forgetStyles(el);
     });
 }

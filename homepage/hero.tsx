@@ -4,21 +4,26 @@ import { useEffect, useRef } from "react";
 import { usePreferences } from "../shared/language";
 
 // ---------- Startbereich: mein Name aus lauter kleinen Buchstaben ----------
-// Ich lasse ashwite groß in der Mitte stehen, gebaut aus ein paar tausend winzigen Buchstaben (a, s, h, w, i, t, e).
+// Ich lasse ashwite groß in der Mitte stehen, gebaut aus rund zweitausend winzigen Buchstaben (nur a, s und h).
 // Jedes Mal, wenn man zum Startbereich kommt, liegen sie verstreut und gleiten von links nach rechts an ihren Platz. Der Mauszeiger schiebt sie zu einem Ring zur Seite,
 // ein Klick lässt sie auseinanderspritzen. Jeder Buchstabe hängt wie an einer Feder an seinem Platz und findet zurück.
 
 // Ich sammle alle Stellschrauben des Effekts an einer Stelle, damit ich sie leicht ausprobieren kann.
 const NAME = {
   text: "ashwite",
+  letters: "ash", // Aus diesen kleinen Buchstaben baue ich den Namen. Weniger verschiedene Bildchen sind schneller zu malen.
   width: 0.84, // So viel der Breite des Startbereichs lasse ich den Namen füllen.
-  maxSize: 330, // Meine größte Schriftgröße (px) für den großen Namen.
-  gap: 0.019, // Mein Abstand der kleinen Buchstaben zueinander, als Anteil der Schriftgröße (kleiner = mehr Buchstaben).
-  glyph: 1.9, // So groß mache ich einen kleinen Buchstaben, als Vielfaches des Abstands.
+  maxSize: 300, // Meine größte Schriftgröße (px) für den großen Namen.
+  gap: 0.044, // Mein Abstand der kleinen Buchstaben zueinander, als Anteil der Schriftgröße (kleiner = mehr Buchstaben).
+  // 0.027 ergibt am PC etwa 2.000 Buchstaben statt fast 4.000 bei 0.019. Die Rechenzeit pro Bild halbiert sich damit ungefähr.
+  slowGap: 1.4, // Ruckelt es trotzdem, mache ich den Abstand noch einmal so viel größer (noch weniger Buchstaben).
+  dotLift: 0.05, // So weit hebe ich den Punkt vom i nach oben, als Anteil der Schriftgröße. 0 = wie in der Schrift, größer = mehr Abstand.
+  maxRatio: 1.5, // Höchstens so viele Bildpunkte pro CSS-Pixel. 2 wäre auf Retina schärfer, kostet aber fast doppelt so viel.
+  glyph: 1.4, // So groß mache ich einen kleinen Buchstaben, als Vielfaches des Abstands.
   spring: 0.055, // So stark ziehe ich einen Buchstaben zu seinem Platz zurück.
   damping: 0.84, // So schnell lasse ich das Schwingen nachlassen (1 = nie).
-  radius: 0.09, // Mein Radius des Rings um den Mauszeiger, als Anteil der Breite.
-  burst: 60, // So heftig schleudert ein Klick die Buchstaben weg.
+  radius: 0.02, // Mein Radius des Rings um den Mauszeiger, als Anteil der Breite.
+  burst: 3, // So heftig schleudert ein Klick die Buchstaben weg.
   glide: 150, // So viele Bilder lang lasse ich die Federn beim Hereingleiten erst sanft ziehen (ruhiges Gleiten statt Schnappen).
   wave: 60, // So viele Bilder später lasse ich den letzten Buchstaben ganz rechts starten als den ersten ganz links.
   show: 0.6, // Erst wenn so viel vom Startbereich zu sehen ist (0 bis 1), lasse ich die Buchstaben losgleiten.
@@ -31,7 +36,7 @@ type NameLetter = { x: number; y: number; vx: number; vy: number; hx: number; hy
 // Jeder kleine Buchstabe wird einmal vorab gemalt (in drei Grautönen). Beim Animieren kopiere ich nur noch diese Bildchen,
 // das ist viel schneller als tausende Male fillText pro Bild.
 function makeLetterSprites(size: number, ratio: number) {
-  const chars = [...new Set(NAME.text)];
+  const chars = [...new Set(NAME.letters)];
   const shades = ["rgb(17 17 17 / 0.95)", "rgb(17 17 17 / 0.75)", "rgb(17 17 17 / 0.55)"];
   return chars.flatMap((char) =>
     shades.map((shade) => {
@@ -52,7 +57,38 @@ function makeLetterSprites(size: number, ratio: number) {
 // Jeder Rasterpunkt, der auf der Schrift liegt, wird ein Platz für einen kleinen Buchstaben.
 // centerY ist die Höhe, auf der ich den Namen mittig setze. Sie ist nicht height / 2, weil meine Zeichenfläche
 // oben noch unter den Header reicht und der Name trotzdem in der Mitte des sichtbaren Startbereichs stehen soll.
-function sampleName(width: number, height: number, centerY: number) {
+// Ich hebe den Punkt vom i an, damit zwischen Punkt und Strich mehr Luft ist (NAME.dotLift).
+// Dafür suche ich die Spalte des i, gehe in ihrer Mitte von oben nach unten und finde dort die Lücke zwischen Punkt und Strich.
+// Alles über der Lücke schneide ich aus und setze es um dotLift weiter oben wieder ein.
+function liftDot(ctx: CanvasRenderingContext2D, fit: number, width: number, height: number) {
+  const index = NAME.text.indexOf("i");
+  const lift = Math.round(fit * NAME.dotLift);
+  if (index < 0 || lift <= 0) return;
+  // Der Name steht mittig. Links beginnt er also bei der halben Breite minus der halben Textbreite.
+  const left = width / 2 - ctx.measureText(NAME.text).width / 2;
+  const from = Math.floor(left + ctx.measureText(NAME.text.slice(0, index)).width);
+  const to = Math.ceil(left + ctx.measureText(NAME.text.slice(0, index + 1)).width);
+  const middle = Math.round((from + to) / 2);
+  const column = ctx.getImageData(middle, 0, 1, height).data;
+  const filled = (y: number) => column[y * 4 + 3] > 128;
+  // Von oben: erst Leere, dann der Punkt, dann die Lücke. Sobald danach wieder Schrift kommt, beginnt der Strich.
+  let y = 0;
+  while (y < height && !filled(y)) y++;
+  const dotTop = y;
+  while (y < height && filled(y)) y++;
+  const gapTop = y;
+  while (y < height && !filled(y)) y++;
+  if (y >= height || dotTop >= height) return;
+  // Ich schneide in der Mitte der Lücke, so bleibt vom Strich garantiert nichts am Punkt hängen.
+  const cut = Math.round((gapTop + y) / 2);
+  const top = Math.max(0, dotTop - 2);
+  const dot = ctx.getImageData(from, top, to - from, cut - top);
+  ctx.clearRect(from, top, to - from, cut - top);
+  ctx.putImageData(dot, from, top - lift);
+}
+
+// sparse ist wahr, wenn das Gerät zu langsam war: Dann nehme ich einen größeren Abstand und damit weniger Buchstaben.
+function sampleName(width: number, height: number, centerY: number, sparse: boolean) {
   const size = Math.min(NAME.maxSize, width * 0.26);
   const probe = document.createElement("canvas");
   probe.width = width;
@@ -66,7 +102,8 @@ function sampleName(width: number, height: number, centerY: number) {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(NAME.text, width / 2, centerY);
-  const gap = Math.max(2.5, fit * NAME.gap);
+  liftDot(ctx, fit, width, height);
+  const gap = Math.max(2.5, fit * NAME.gap) * (sparse ? NAME.slowGap : 1);
   const { data } = ctx.getImageData(0, 0, width, height);
   const points: { x: number; y: number }[] = [];
   for (let y = 0; y < height; y += gap)
@@ -106,6 +143,10 @@ function NameParticles() {
     let firstBuild = true;
     let holding = false;
     let shown = 0;
+    // Ich messe die ersten Bilder beim Hereingleiten. Sind sie im Schnitt langsamer als 30 Bilder pro Sekunde,
+    // baue ich den Namen einmal mit weniger Buchstaben neu auf (sparse).
+    let sparse = false;
+    const timing = { last: 0, frames: 0, total: 0 };
     const pointer = { x: NaN, y: NaN };
 
     // Ich baue alles neu auf: beim Start und nach jeder Größenänderung. Vorher warte ich, bis die Schrift Outfit geladen ist,
@@ -122,10 +163,10 @@ function NameParticles() {
       // Ist der Bereich gerade unsichtbar (Breite 0), gibt es nichts abzutasten. Beim nächsten resize mache ich weiter.
       // ratio ist die Pixeldichte des Bildschirms. Ich begrenze sie auf 2, damit die Fläche nicht unnötig groß wird.
       if (width < 1 || height < 1) return;
-      ratio = Math.min(2, devicePixelRatio || 1);
+      ratio = Math.min(sparse ? 1 : NAME.maxRatio, devicePixelRatio || 1);
       canvas!.width = Math.round(width * ratio);
       canvas!.height = Math.round(height * ratio);
-      const sampled = sampleName(width, height, headerSpace + (height - headerSpace) / 2);
+      const sampled = sampleName(width, height, headerSpace + (height - headerSpace) / 2, sparse);
       glyph = sampled.glyph;
       sprites = makeLetterSprites(glyph, ratio);
       const old = letters;
@@ -180,13 +221,28 @@ function NameParticles() {
       ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx!.clearRect(0, 0, width, height);
       const half = glyph / 2;
-      for (const letter of letters) ctx!.drawImage(sprites[letter.sprite], letter.x - half, letter.y - half, glyph, glyph);
+      // Ganze Pixel (| 0) sind schneller zu malen als Bruchteile, weil der Browser das Bildchen dann nicht verrechnen muss.
+      for (const letter of letters)
+        ctx!.drawImage(sprites[letter.sprite], (letter.x - half) | 0, (letter.y - half) | 0, glyph, glyph);
     }
 
     // Ein Schritt der Animation: Ich bewege jeden Buchstaben ein Stück wie an einer Feder zu seinem Ziel und male dann neu.
-    function tick() {
+    function tick(time: number) {
       frame = 0;
       if (holding) return draw();
+      // Lücken über 100 ms zähle ich nicht, dann war der Tab verdeckt. Nach 45 gemessenen Bildern entscheide ich einmal.
+      if (!sparse && timing.frames < 45) {
+        if (timing.last && time - timing.last < 100) {
+          timing.frames++;
+          timing.total += time - timing.last;
+          if (timing.frames === 45 && timing.total / 45 > 1000 / 30) {
+            sparse = true;
+            build();
+            return;
+          }
+        }
+        timing.last = time;
+      }
       const radius = Math.max(60, width * NAME.radius);
       const hasPointer = !Number.isNaN(pointer.x);
       let motion = 0;

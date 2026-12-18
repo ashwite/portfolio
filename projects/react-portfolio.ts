@@ -1,6 +1,7 @@
 // Mein Projekt „React-Portfolio“: Texte, Links und Bild. Die Reihenfolge aller Projekte lege ich in all.ts fest.
 import type { Project } from "./all";
-import reactPortfolioImage from "../assets/react-portfolio.jpg";
+// Das Bild ist ein kleiner Zettel aus dem Schulheft mit einem Doodle von einem Mädchen.
+import reactPortfolioImage from "../assets/react-portfolio-doodle.jpg";
 
 // Ich trage hier alle Felder ein, die interface Project in all.ts verlangt. Die Texte übersetzt shared/language.tsx.
 export const reactPortfolio: Project = {

@@ -1,6 +1,7 @@
 // Mein Projekt „Währungsrechner“: Texte, Links und Bild. Die Reihenfolge aller Projekte lege ich in all.ts fest.
 import type { Project } from "./all";
-import currencyConverterImage from "../assets/currency-converter.jpg";
+// Das Bild ist ein Kassenzettel: Er „rechnet“ 100 Euro in fünf Währungen um, passend zum Projekt.
+import currencyConverterImage from "../assets/currency-converter-receipt.jpg";
 
 // Ich trage hier alle Felder ein, die interface Project in all.ts verlangt. Die Texte übersetzt shared/language.tsx.
 export const currencyConverter: Project = {

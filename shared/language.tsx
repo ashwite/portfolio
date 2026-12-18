@@ -37,8 +37,11 @@ const translations: Record<string, string> = {
   "Zieh die Projektfetzen zur Seite oder lass sie knittern. Wenn du dir ein Projekt anschauen willst, klick einfach auf den Fetzen!":
     "Drag the project scraps aside or let them crumple. If you want to look at a project, just click on the scrap!",
   "Wenn du dir ein Projekt anschauen willst, klick einfach auf einen Fetzen!": "If you want to look at a project, just click on a scrap!",
-  "Hi, ich bin h/ani. Ich verbinde mein Können im Grafikdesign mit meinem Wissen im Programmieren. Ach ja, und ich finde Großbuchstaben uncool xd":
-    "Hi, I’m h/ani. I combine my skills in graphic design with my knowledge of programming. Oh, and I think capital letters are uncool xd",
+  "Projekte durchsuchen...": "Search projects...",
+  "Projekte suchen": "Search projects",
+  "Dazu habe ich leider kein Projekt.": "Sorry, I don't have a project for that.",
+  "Hi, ich bin anni (oder hani). Ich verbinde mein Können im Grafikdesign mit meinem Wissen im Programmieren. Ach ja, und ich finde Großbuchstaben uncool xd. Zu viel Action? Klick unten rechts auf ø, dann siehst du alles als schlichten Text <3 oder mach den text mit + -  größer oder kleiner. ^^":
+    "Hi, I’m anni (or hani). I combine my skills in graphic design with my knowledge of programming. Oh, and I think capital letters are uncool xd. Too much action? Click ø in the bottom right corner to see everything as plain text <3 or make the text bigger or smaller with + - ^^",
   "RECHTLICHE ANGABEN": "LEGAL INFORMATION",
   Impressum: "Legal notice",
   Datenschutz: "Privacy policy",
@@ -78,6 +81,15 @@ const translations: Record<string, string> = {
   "Danke für dein Doodle!": "Thanks for your doodle!",
   "Flieger teilen": "Share plane",
   "Mein Papierflieger": "My paper plane",
+  "senden an anni": "send to anni",
+  "Herz aufs Blatt malen": "Draw a heart on the paper",
+  "Stern aufs Blatt malen": "Draw a star on the paper",
+  "Smiley aufs Blatt malen": "Draw a smiley on the paper",
+  "Ein Papierflieger für dich": "A paper plane for you",
+  "Hi Anni,\n\nhier kommt mein Papierflieger! Das Bild papierflieger.png ist gerade heruntergeladen worden, ich hänge es an.\n\n":
+    "Hi Anni,\n\nhere comes my paper plane! The image papierflieger.png was just downloaded, I’m attaching it.\n\n",
+  "Dein Mailprogramm öffnet sich. Häng einfach papierflieger.png aus deinen Downloads an.":
+    "Your mail app is opening. Just attach papierflieger.png from your downloads.",
   "Dein Papierflieger": "Your paper plane",
   "React-Portfolio": "React Portfolio",
   "JAVA-ENTWICKLUNG": "JAVA DEVELOPMENT",
@@ -129,8 +141,7 @@ const translations: Record<string, string> = {
   Schriftgröße: "Text size",
   "Schrift verkleinern": "Decrease text size",
   "Schrift vergrößern": "Increase text size",
-  "Bewegung anhalten": "Pause motion",
-  "Bewegung abspielen": "Play motion",
+  "go deeper: alles als schlichter Text": "go deeper: everything as plain text",
 };
 // Ich teile die Sprache über React-Kontext. Dadurch kann ich dieselbe Einstellung an mehreren Stellen auslesen.
 // Ich erlaube nur zwei Sprachen: de oder en.
@@ -144,7 +155,6 @@ const Preferences = createContext({
   theme: "light" as Theme,
   toggleTheme: () => {},
   still: false,
-  toggleMotion: () => {},
 });
 // Ich frage mit useContext die Einstellungen des nächstgelegenen Anbieters ab.
 export function usePreferences() {
@@ -176,14 +186,20 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem("theme", theme);
   }, [theme]);
-  // still ist wahr, wenn die Bewegung auf der Seite stillstehen soll. Ich starte mit dem Wert, den index.html schon gesetzt hat:
-  // die gespeicherte Wahl oder, beim ersten Besuch, die Einstellung „Bewegung reduzieren“ des Geräts.
+  // still ist wahr, wenn die Bewegung auf der Seite stillstehen soll. Einen eigenen Knopf dafür gibt es nicht mehr:
+  // Ich richte mich nur nach der Einstellung „Bewegung reduzieren“ des Geräts. index.html hat den Wert schon vor React gesetzt.
   const [still, setStill] = useState(() => document.documentElement.dataset.motion === "off");
-  // Ich schreibe die Wahl als data-motion ans html-Element (darauf hört style.css) und merke sie mir für den nächsten Besuch.
+  // Ändert jemand die Geräteeinstellung, während die Seite offen ist, ziehe ich sofort mit.
+  useEffect(() => {
+    const query = matchMedia("(prefers-reduced-motion: reduce)");
+    const follow = () => setStill(query.matches);
+    query.addEventListener("change", follow);
+    return () => query.removeEventListener("change", follow);
+  }, []);
+  // Ich schreibe den Wert als data-motion ans html-Element (darauf hört style.css).
   // Alle Animationen lesen still über usePreferences und bauen sich neu auf, sobald sich der Wert ändert.
   useEffect(() => {
     document.documentElement.dataset.motion = still ? "off" : "on";
-    localStorage.setItem("motion", still ? "off" : "on");
   }, [still]);
   // Ich stelle den untergeordneten Komponenten Werte und Umschaltfunktionen über den Anbieter bereit.
   return (
@@ -194,7 +210,6 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         theme,
         toggleTheme: () => setTheme((t) => (t === "light" ? "dark" : "light")),
         still,
-        toggleMotion: () => setStill((s) => !s),
       }}
     >
       {children}

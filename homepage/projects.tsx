@@ -1,6 +1,6 @@
 // Mein Bereich Projekte: die Projektfetzen aus Seidenstoff, die man ziehen, knittern und anklicken kann.
 
-import { useEffect, useRef, type CSSProperties, type RefObject, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type RefObject, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { Link } from "react-router-dom";
 import { usePreferences, translate, T } from "../shared/language";
 import { projects, type Project } from "../projects/all";
@@ -17,29 +17,44 @@ export function Projects() {
 }
 // ---------- Projektfenster ----------
 
-// Ich zeige jedes Projekt als sein Bild. Die Bilder liegen wie eine Collage
-// leicht versetzt übereinander. Jede Stelle im Array beschreibt Position, Breite und Schräglage eines Bilds.
+// Ich zeige jedes Projekt als sein Bild. Jede Stelle im Array beschreibt Position, Breite und Schräglage eines Fetzens.
+// Ich lege die Fetzen so, dass der Text in der Mitte von Anfang an frei bleibt, mit und ohne Bewegung:
+// einen links, einen rechts daneben und einen mittig darunter. Den Platz des Texts legt style.css fest (.project-windows-hint).
+// Platz 4 und 5 liegen in einer zweiten Reihe darunter, die Fläche wird dafür höher (data-rows="2" in style.css).
 // Gibt es mehr Projekte als Plätze, fange ich mit % (Rest der Division) wieder vorne an.
 // Die Höhe (top) rechne ich nicht in festen Pixeln, sondern in cqw: 1cqw ist 1 % der Breite der Fläche (.project-windows).
-// Die Fläche ist am PC 700px breit, darum steht hier z. B. 100cqw * 80 / 700 für 80px. Auf dem Handy wird alles im selben
+// Die Fläche ist am PC 1000px breit, darum steht hier z. B. 100cqw * 30 / 1000 für 30px. Auf dem Handy wird alles im selben
 // Verhältnis kleiner, die Collage sieht also genau so aus wie am PC.
 const windowSpots: CSSProperties[] = [
-  // Ich mache die Bilder verschieden groß, versetze sie unregelmäßig und drehe sie leicht, damit es locker wie eine Collage wirkt.
-  { left: "0%", top: "calc(100cqw * 80 / 700)", width: "30%", rotate: "-4deg" },
-  { left: "26%", top: "0", width: "35%", rotate: "2.5deg" },
-  { left: "59%", top: "calc(100cqw * 130 / 700)", width: "26%", rotate: "-1.5deg" },
-  { left: "14%", top: "calc(100cqw * 420 / 700)", width: "29%" },
-  { left: "52%", top: "calc(100cqw * 460 / 700)", width: "29%" },
-];
-// Steht die Bewegung still, kann man die Fetzen nicht wegziehen. Darum lege ich sie dann so, dass der Text in der Mitte frei bleibt:
-// einen links, einen rechts daneben und einen mittig darunter. Den Platz des Texts legt style.css fest (Block „Projekte ohne Bewegung“).
-// Für ein viertes Projekt müsste ich hier noch einen Platz ergänzen.
-// Diese Fläche ist am PC 1000px breit, darum rechne ich die Höhen hier mit 1000.
-const stillSpots: CSSProperties[] = [
   { left: "2%", top: "calc(100cqw * 30 / 1000)", width: "25%", rotate: "-4deg" },
-  { left: "73%", top: "calc(100cqw * 70 / 1000)", width: "25%", rotate: "3deg" },
+  { left: "73%", top: "calc(100cqw * 170 / 1000)", width: "25%", rotate: "3deg" },
   { left: "37.5%", top: "calc(100cqw * 430 / 1000)", width: "25%", rotate: "-1.5deg" },
+  { left: "8%", top: "calc(100cqw * 560 / 1000)", width: "25%", rotate: "2deg" },
+  { left: "67%", top: "calc(100cqw * 600 / 1000)", width: "25%", rotate: "-2.5deg" },
 ];
+// Neben jedem Fetzen steht sein Name mit einem kleinen gekritzelten Pfeil. Der Platz gehört zum selben Platz in windowSpots.
+// point sagt, wohin der Pfeil zeigt: "up"/"down" = der Fetzen liegt darüber/darunter, "left"/"right" = er liegt links/rechts daneben.
+// Die Höhen rechne ich wie oben mit 1000 (Breite der Fläche am PC).
+type LabelSpot = { left: string; top: string; point: "up" | "down" | "left" | "right"; tilt: string };
+const labelSpots: LabelSpot[] = [
+  { left: "9%", top: "calc(100cqw * 395 / 1000)", point: "up", tilt: "-3deg" },
+  // Der zweite Name steht über seinem Fetzen. Bei "down" ist top die Unterkante (Pfeilspitze), der Name wächst nach oben.
+  // So rutscht er nie in den Fetzen, egal wie groß die Schrift im Verhältnis zur Fläche ist (am Handy ist sie größer).
+  { left: "80%", top: "calc(100cqw * 175 / 1000)", point: "down", tilt: "2deg" },
+  { left: "62%", top: "calc(100cqw * 600 / 1000)", point: "left", tilt: "-2deg" },
+  { left: "35%", top: "calc(100cqw * 760 / 1000)", point: "left", tilt: "2deg" },
+  { left: "47%", top: "calc(100cqw * 900 / 1000)", point: "right", tilt: "-2deg" },
+];
+// Mein Doodle-Pfeil: eine geschwungene Linie mit zwei kurzen Strichen als Spitze. Er zeigt nach links oben.
+// Für die anderen Richtungen drehe oder spiegele ich ihn in style.css (Klassen is-up, is-left, is-right).
+function DoodleArrow() {
+  return (
+    <svg className="project-label-arrow" viewBox="0 0 64 40" aria-hidden="true">
+      <path d="M58 32 C44 36 24 32 9 13" />
+      <path d="M9 13 L10.5 24 M9 13 L19.5 16" />
+    </svg>
+  );
+}
 // ---------- Seidenstoff: die Projektfenster hängen wie Stoff, der Mauszeiger zieht daran ----------
 
 // Die echten Fenster bleiben als Links im HTML: klickbar, mit Tastatur erreichbar und für Screenreader lesbar.
@@ -277,6 +292,7 @@ type Cloth = {
   shift: { x: number; y: number }; // Der Versatz durch Ziehen, den ich schon ins Netz eingerechnet habe.
   grab: { n: number; x: number; y: number } | null; // Der Punkt unter der Hand und wo er ohne Versatz läge.
   quiet: number; // So viele Bilder liegt der Fetzen schon still. Dann rechne ich ihn nicht mehr.
+  dirty: boolean; // Wahr, wenn sich das Netz seit dem letzten Hochladen auf die Grafikkarte bewegt hat.
   touched: boolean; // Wahr, wenn der Mauszeiger in diesem Bild auf dem Fetzen liegt und sich bewegt hat.
   wrinkle: Float32Array; // Je Punkt: in welche Richtung und wie stark er beim Knittern ausweicht.
   pos: Float32Array; // x, y, z je Punkt.
@@ -328,9 +344,16 @@ function SilkLayer({ host }: { host: { current: HTMLDivElement | null } }) {
   useEffect(() => {
     const container = host.current;
     const canvas = canvasRef.current;
-    if (!container || !canvas || !silkAllowed()) return;
+    if (!container || !canvas) return;
+    // Klappt der Stoff nicht, nehme ich silk-wait weg. Dann erscheinen als Ersatz die echten Bilder.
+    const giveUp = () => container.classList.remove("silk-wait");
+    if (!silkAllowed()) return giveUp();
     const gl = canvas.getContext("webgl", { premultipliedAlpha: true, antialias: true });
-    if (!gl) return;
+    if (!gl) return giveUp();
+    // Falls der Stoff nach 4 Sekunden noch nicht steht (Bilder laden ewig), zeige ich lieber die echten Bilder als nichts.
+    const fallback = window.setTimeout(() => {
+      if (!container.classList.contains("silk-on")) giveUp();
+    }, 4000);
 
     // Ich übersetze beide Shader für die Grafikkarte und verbinde sie zu einem Programm. Klappt das nicht, steige ich aus.
     const shader = (type: number, source: string) => {
@@ -343,7 +366,10 @@ function SilkLayer({ host }: { host: { current: HTMLDivElement | null } }) {
     gl.attachShader(program, shader(gl.VERTEX_SHADER, SILK_VERTEX));
     gl.attachShader(program, shader(gl.FRAGMENT_SHADER, SILK_FRAGMENT));
     gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      clearTimeout(fallback);
+      return giveUp();
+    }
     gl.useProgram(program);
     const aPos = gl.getAttribLocation(program, "aPos");
     const aUv = gl.getAttribLocation(program, "aUv");
@@ -395,7 +421,9 @@ function SilkLayer({ host }: { host: { current: HTMLDivElement | null } }) {
       // Sie bleibt aber im Fenster, damit kein seitlicher Scrollbalken entsteht.
       padX = Math.max(0, Math.min(POSTER.reach, box.left, document.documentElement.clientWidth - box.right));
       padY = POSTER.reach;
-      scale = Math.min(2, devicePixelRatio || 1);
+      // Höchstens 1,5 Bildpunkte pro CSS-Pixel: Auf Retina (2) wären es fast doppelt so viele Pixel zu malen,
+      // beim weichen Stoff sieht man den Unterschied kaum.
+      scale = Math.min(1.5, devicePixelRatio || 1);
       const cssWidth = container!.offsetWidth + padX * 2;
       const cssHeight = container!.offsetHeight + padY * 2;
       Object.assign(canvas!.style, { left: `${-padX}px`, top: `${-padY}px`, width: `${cssWidth}px`, height: `${cssHeight}px` });
@@ -452,6 +480,7 @@ function SilkLayer({ host }: { host: { current: HTMLDivElement | null } }) {
           shift: { x: 0, y: 0 },
           grab: null,
           quiet: 0,
+          dirty: true,
           touched: false,
           wrinkle: wrinkleField(cloths.length),
           pos: rest.slice(),
@@ -669,7 +698,11 @@ function SilkLayer({ host }: { host: { current: HTMLDivElement | null } }) {
       const height = (el: HTMLElement) => (el.classList.contains("is-dragging") ? 2 : el.matches(":hover") ? 1 : 0);
       const order = [...cloths].sort((a, b) => height(a.el) - height(b.el));
       for (const cloth of order) {
-        upload(cloth);
+        // Nur Fetzen, die sich bewegt haben, rechne ich neu und schicke sie an die Grafikkarte.
+        // Die anderen liegen noch unverändert in ihrem Puffer und werden einfach noch einmal gemalt.
+        if (cloth.dirty) upload(cloth);
+        cloth.dirty = false;
+        gl!.bindBuffer(gl!.ARRAY_BUFFER, cloth.buffer);
         gl!.vertexAttribPointer(aPos, 2, gl!.FLOAT, false, 20, 0);
         gl!.vertexAttribPointer(aUv, 2, gl!.FLOAT, false, 20, 8);
         gl!.vertexAttribPointer(aLight, 1, gl!.FLOAT, false, 20, 16);
@@ -697,6 +730,7 @@ function SilkLayer({ host }: { host: { current: HTMLDivElement | null } }) {
         cloth.touched = mouse.moved && onCloth(cloth, mouse.x, mouse.y);
         if (cloth.quiet > 30 && !cloth.grab && !shifted && !cloth.touched) continue;
         const own = step(cloth);
+        cloth.dirty = true;
         cloth.quiet = own < 0.01 ? cloth.quiet + 1 : 0;
         motion = Math.max(motion, own);
       }
@@ -773,6 +807,7 @@ function SilkLayer({ host }: { host: { current: HTMLDivElement | null } }) {
       container!.removeEventListener("poster-drop", onDrop);
       container!.classList.remove("silk-on");
       if (tooSlow) {
+        giveUp();
         free();
         gl!.clear(gl!.COLOR_BUFFER_BIT);
       }
@@ -790,7 +825,7 @@ function SilkLayer({ host }: { host: { current: HTMLDivElement | null } }) {
     const mutations = new MutationObserver((records) => {
       const relevant = records.some((record) => {
         const node = record.target instanceof Element ? record.target : record.target.parentElement;
-        return !node?.closest(".project-bubble, .project-windows-hint");
+        return !node?.closest(".project-bubble, .project-windows-hint, .project-label");
       });
       if (relevant) rebuild();
     });
@@ -811,6 +846,7 @@ function SilkLayer({ host }: { host: { current: HTMLDivElement | null } }) {
     });
 
     return () => {
+      clearTimeout(fallback);
       stop();
       cancelAnimationFrame(queued);
       free();
@@ -875,29 +911,74 @@ function useProjectBubble(host: RefObject<HTMLDivElement | null>, bubble: RefObj
     };
   }, [host, bubble]);
 }
+// Passt ein Projekt zur Suche? Ich suche in Titel, Kategorie, Technologien und Kurztext, auf Deutsch und auf Englisch,
+// damit man in beiden Sprachen etwas findet. Jedes Wort der Suche muss irgendwo vorkommen: „java sql“ findet nur Projekte mit beidem.
+function matches(project: Project, query: string) {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  const texts = [project.title, project.category, project.shortDescription, ...project.technologies];
+  const haystack = [...texts, ...texts.map((text) => translate(text, "en"))].join(" ").toLowerCase();
+  return words.every((word) => haystack.includes(word));
+}
 // Ich lege alle Projektfetzen auf eine gemeinsame Fläche und hänge die Namensblase daran.
 function ProjectWindows({ projects }: { projects: Project[] }) {
   const host = useRef<HTMLDivElement>(null);
   const bubble = useRef<HTMLSpanElement>(null);
   useProjectBubble(host, bubble);
-  const { still } = usePreferences();
+  const { language, still } = usePreferences();
+  // Der Suchtext. Gezeigt werden nur die Projekte, die dazu passen. Sie rücken auf die ersten Plätze (index unten),
+  // damit keine Lücken entstehen. Der Stoff baut sich von selbst neu, weil sich die Fenster ändern (MutationObserver im SilkLayer).
+  const [query, setQuery] = useState("");
+  const shown = projects.filter((project) => matches(project, query));
   // Ab dem vierten Fenster brauche ich eine zweite Reihe und damit mehr Höhe.
-  // Ganz hinten liegt ein Hinweis, wie man mit den Postern umgeht. Die Poster verdecken ihn, wer sie zur Seite zieht, kann ihn lesen.
+  // Ganz hinten liegt ein Hinweis, wie man mit den Postern umgeht. Die Poster liegen um ihn herum, er ist also von Anfang an lesbar.
   // Danach die Stoff-Zeichenfläche, zuletzt die echten Fenster, damit sie für Tastatur und Fokus oben liegen.
   return (
-    <div ref={host} className="project-windows" data-rows={projects.length > 3 ? 2 : 1}>
+    // silk-wait versteckt die echten Bilder schon beim ersten Zeichnen, solange der Stoff aufgebaut wird (siehe style.css).
+    <div ref={host} className="project-windows silk-wait" data-rows={projects.length > 3 ? 2 : 1}>
       {/* Ohne Bewegung kann man nichts ziehen oder knittern, darum lasse ich dann nur den zweiten Satz stehen. */}
+      {/* Vorne steht die Suche. Der span hält Suche und Satz als einen Block zusammen,
+          damit das Raster in style.css beide gemeinsam in die Mitte setzt. */}
       <p className="project-windows-hint">
-        {still ? (
-          <T>Wenn du dir ein Projekt anschauen willst, klick einfach auf einen Fetzen!</T>
-        ) : (
-          <T>Zieh die Projektfetzen zur Seite oder lass sie knittern. Wenn du dir ein Projekt anschauen willst, klick einfach auf den Fetzen!</T>
-        )}
+        <span>
+          {/* Die Suche ist nur grauer Text „projekte durchsuchen…“ ohne Rahmen. type="search" gibt am Handy die passende Tastatur
+              und mit Escape leert man das Feld. */}
+          <input
+            type="search"
+            className="project-search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={translate("Projekte durchsuchen...", language)}
+            aria-label={translate("Projekte suchen", language)}
+          />
+          {!shown.length ? (
+            <T>Dazu habe ich leider kein Projekt.</T>
+          ) : still ? (
+            <T>Wenn du dir ein Projekt anschauen willst, klick einfach auf einen Fetzen!</T>
+          ) : (
+            <T>Zieh die Projektfetzen zur Seite oder lass sie knittern. Wenn du dir ein Projekt anschauen willst, klick einfach auf den Fetzen!</T>
+          )}
+        </span>
       </p>
       <SilkLayer host={host} />
-      {projects.map((project, index) => (
-        <ProjectWindow key={project.id} project={project} spot={(still ? stillSpots : windowSpots)[index % (still ? stillSpots : windowSpots).length]} />
+      {shown.map((project, index) => (
+        <ProjectWindow key={project.id} project={project} spot={windowSpots[index % windowSpots.length]} />
       ))}
+      {/* Name und Pfeil neben jedem Fetzen. Der Name steht schon im Link, darum verstecke ich sie vor Screenreadern. */}
+      {shown.map((project, index) => {
+        const spot = labelSpots[index % labelSpots.length];
+        return (
+          <span
+            key={project.id}
+            className={`project-label is-${spot.point}`}
+            style={{ left: spot.left, top: spot.top, rotate: spot.tilt }}
+            aria-hidden="true"
+          >
+            <DoodleArrow />
+            <T>{project.title}</T>
+          </span>
+        );
+      })}
       {/* Der Name steht schon im aria-label des Links, darum verstecke ich die Blase vor Screenreadern. */}
       <span ref={bubble} className="project-bubble" aria-hidden="true" />
     </div>

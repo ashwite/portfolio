@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import { T, usePreferences } from "../shared/language";
+import { setStyle, forgetStyles } from "../shared/style-cache";
 
 // ---------- Kenntnisse: Wort-Tunnel ----------
 
@@ -43,7 +44,10 @@ export function SkillsTunnel() {
     if (still) {
       // Sicherheitshalber lösche ich hier auch alle Werte, die der Tunnel vorher an die Wörter geschrieben hat.
       // Sonst bleiben Wörter klein, grau oder unsichtbar an ihrer Tunnel-Stelle stehen.
-      words.forEach((word) => word.removeAttribute("style"));
+      words.forEach((word) => {
+        word.removeAttribute("style");
+        forgetStyles(word);
+      });
       el.classList.add("is-static");
       return () => el.classList.remove("is-static");
     }
@@ -71,12 +75,17 @@ export function SkillsTunnel() {
         const shade = Math.round(TUNNEL.gray * Math.min(1, Math.max(0, (z - 1) / 5)));
         const fadeIn = Math.min(1, 0.35 + t * 4);
         const fadeOut = Math.min(1, Math.max(0, (z - TUNNEL.near) / 0.45));
-        word.style.fontSize = `${(TUNNEL.size * Math.max(spread, 0.6)) / z}px`;
-        word.style.translate = `calc(-50% + ${x.toFixed(1)}px) calc(-50% + ${y.toFixed(1)}px)`;
-        word.style.color = `rgb(${shade} ${shade} ${shade})`;
-        word.style.opacity = t >= 1 ? "0" : (fadeIn * fadeOut).toFixed(3);
+        // Früher habe ich hier die Schriftgröße geändert. Das zwingt den Browser bei jedem Bild, das Layout neu zu rechnen.
+        // Jetzt bekommt jedes Wort einmal die größte Schrift (ganz vorne, bei near) und ich verkleinere es mit scale.
+        // scale verschiebt nur Pixel und ist darum viel billiger. Aussehen und Größe bleiben gleich.
+        // setStyle schreibt nur, was sich geändert hat (shared/style-cache.ts).
+        setStyle(word, "font-size", `${((TUNNEL.size * Math.max(spread, 0.6)) / TUNNEL.near).toFixed(1)}px`);
+        setStyle(word, "scale", (TUNNEL.near / z).toFixed(4));
+        setStyle(word, "translate", `calc(-50% + ${x.toFixed(1)}px) calc(-50% + ${y.toFixed(1)}px)`);
+        setStyle(word, "color", `rgb(${shade} ${shade} ${shade})`);
+        setStyle(word, "opacity", t >= 1 ? "0" : (fadeIn * fadeOut).toFixed(2));
         // Ich lege nähere Wörter über die ferneren: Je kleiner z, desto größer der z-index.
-        word.style.zIndex = String(Math.round(100 / z));
+        setStyle(word, "z-index", String(Math.round(100 / z)));
       });
     }
 
@@ -92,7 +101,10 @@ export function SkillsTunnel() {
       window.removeEventListener("resize", schedule);
       // Ich lösche Größe, Lage, Farbe und Deckkraft, die ich direkt an die Wörter geschrieben habe.
       // Sonst würden sie im ruhigen Modus die Regeln aus style.css überdecken.
-      words.forEach((word) => word.removeAttribute("style"));
+      words.forEach((word) => {
+        word.removeAttribute("style");
+        forgetStyles(word);
+      });
     };
     // Ändert sich still, räume ich ab und baue neu auf: als ruhige Wolke oder wieder als Tunnel.
   }, [still]);

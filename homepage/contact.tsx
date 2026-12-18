@@ -108,7 +108,7 @@ export function Contact() {
 
 // Ich lege in den Kontaktbereich ein Blatt Papier. Man kritzelt mit Maus oder Finger darauf. Dann falte ich das Blatt
 // Schritt für Schritt wie einen echten Papierflieger, drehe es und lasse es mit dem Doodle nach rechts oben davonfliegen.
-// Ich schicke das Doodle nirgendwohin, es ist nur ein kleines Spiel.
+// Danach kann man den Flieger teilen oder mit „senden an anni“ per Mail an mich schicken (siehe mailPlane).
 // Ich sammle alle Stellschrauben dafür in PLANE.
 const PLANE = {
   line: 3, // Meine Strichstärke (px) für den Filzstift.
@@ -118,12 +118,27 @@ const PLANE = {
   turn: 520, // So lange (ms) drehe ich den fertigen Flieger in Flugrichtung.
   flight: 1700, // So lange (ms) lasse ich den Flieger fliegen.
   thanks: 2200, // So lange (ms) zeige ich danach „Danke für dein Doodle!“.
-  share: 5000, // So lange (ms) lasse ich „Flieger teilen“ nach dem Flug stehen.
+  share: 15000, // So lange (ms) lasse ich „Flieger teilen“ und „senden an anni“ nach dem Flug stehen.
   cols: 60, // So viele Kästchen pro Zeile hat mein Papiernetz. Ein Kästchen ist 1/20 der Blatthöhe groß.
   rows: 40, // So viele Kästchen pro Spalte.
   wingAt: 0.3, // Hier (Anteil der halben Blatthöhe) knicke ich den Flügel vom Rumpf ab.
   depth: 9, // Mein Abstand der Kamera in Blatteinheiten. Kleiner = stärkere Perspektive.
 };
+// Meine drei Sticker links neben dem Blatt: Herz, Stern und Smiley. Jeder ist ein SVG-Pfad in einem 24 × 24 großen Feld.
+// Denselben Pfad zeige ich im Knopf und male ihn mit Path2D aufs Blatt. So sieht der Sticker auf dem Blatt genau aus wie im Knopf.
+const STICKERS = [
+  {
+    name: "Herz",
+    path: "M12 20.5C7 16.6 3.5 13.4 3.5 9.3 3.5 6.6 5.6 4.5 8.1 4.5c1.6 0 3 .8 3.9 2.1.9-1.3 2.3-2.1 3.9-2.1 2.5 0 4.6 2.1 4.6 4.8 0 4.1-3.5 7.3-8.5 11.2z",
+  },
+  { name: "Stern", path: "M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6.1L12 16.8l-5.4 3 1.2-6.1-4.5-4.2 6.1-.7z" },
+  {
+    name: "Smiley",
+    path: "M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 1 1 0-17z M9.2 9.8v1.2 M14.8 9.8v1.2 M8.3 14.2c1 1.5 2.2 2.2 3.7 2.2s2.7-.7 3.7-2.2",
+  },
+];
+// So groß (px) male ich einen Sticker aufs Blatt, und so weit (Grad) drehe ich ihn höchstens zufällig.
+const STICKER = { size: 38, tilt: 22 };
 // Ich beschreibe einen Punkt im Raum als Liste aus drei Zahlen: x, y und z.
 type Vec3 = [number, number, number];
 // Ich drehe den Punkt (x, y, z) um eine Achse durch a mit der Richtung u (Länge 1) um angle. Dafür nutze ich die Rodrigues-Formel.
@@ -483,6 +498,43 @@ async function foldAndFly(sheet: HTMLElement, doodle: HTMLCanvasElement, stage: 
     requestAnimationFrame(frame);
   });
 }
+// Steht die Bewegung still, gibt es keinen Flug und damit kein Foto vom Flieger. Dann fotografiere ich das flache Blatt:
+// Papier unten, Doodle darüber, auf demselben hellen Hintergrund wie das Fliegerfoto.
+async function flatShot(layer: HTMLCanvasElement) {
+  const paper = new Image();
+  paper.src = paperImage;
+  await paper.decode().catch(() => {});
+  const shot = document.createElement("canvas");
+  shot.width = layer.width;
+  shot.height = layer.height;
+  const ctx = shot.getContext("2d")!;
+  ctx.fillStyle = "#f3f2ef";
+  ctx.fillRect(0, 0, shot.width, shot.height);
+  if (paper.naturalWidth) ctx.drawImage(paper, 0, 0, shot.width, shot.height);
+  ctx.drawImage(layer, 0, 0);
+  return new Promise<Blob | null>((resolve) => shot.toBlob(resolve, "image/png"));
+}
+
+// „senden an anni“: Die Seite hat keinen eigenen Server, darum kann sie selbst keine Mail verschicken.
+// Ich lade das Bild herunter und öffne danach eine fertige Mail an mich im Mailprogramm. Das Bild hängt man selbst an.
+// Ein mailto-Link kann keine Anhänge mitgeben, nur Empfänger, Betreff und Text.
+function mailPlane(url: string, language: "de" | "en") {
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "papierflieger.png";
+  link.click();
+  const subject = translate("Ein Papierflieger für dich", language);
+  const body = translate(
+    "Hi Anni,\n\nhier kommt mein Papierflieger! Das Bild papierflieger.png ist gerade heruntergeladen worden, ich hänge es an.\n\n",
+    language,
+  );
+  // encodeURIComponent macht Leerzeichen, Umlaute und Zeilenumbrüche für die Adresse lesbar.
+  // Ich warte kurz, damit der Download nicht vom Öffnen des Mailprogramms abgebrochen wird.
+  window.setTimeout(() => {
+    location.href = `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }, 300);
+}
+
 // Mein Blatt zum Kritzeln mit den Knöpfen darunter. Ich merke mir, ob schon gezeichnet wurde (drawn), ob der Flieger gerade fliegt (flying)
 // und ob das Danke gerade zu sehen ist (thanks). Die Refs halten die Zeichenflächen, den letzten Punkt und die Timer.
 function DoodlePlane() {
@@ -496,6 +548,8 @@ function DoodlePlane() {
   const [drawn, setDrawn] = useState(false);
   const [flying, setFlying] = useState(false);
   const [thanks, setThanks] = useState(false);
+  // Wahr, nachdem „senden an anni“ geklickt wurde. Dann erkläre ich kurz, dass das Bild angehängt werden muss.
+  const [mailed, setMailed] = useState(false);
   // Ich merke mir das Foto des letzten Fliegers: die Datei zum Teilen und eine Adresse für die Vorschau.
   // Kommt ein neues Foto oder verschwindet der Bereich, gebe ich die alte Adresse mit revokeObjectURL wieder frei.
   const [shot, setShot] = useState<{ blob: Blob; url: string } | null>(null);
@@ -531,6 +585,27 @@ function DoodlePlane() {
     };
   }, []);
 
+  // Ein Klick auf einen Sticker malt ihn an eine zufällige Stelle des Blatts, leicht gedreht, mit demselben Stift wie beim Kritzeln.
+  // Ich halte ihn vom Rand fern (15 % bis 85 %), damit er ganz aufs Blatt passt.
+  function stamp(path: string) {
+    const layer = canvas.current;
+    if (!layer || flying) return;
+    const ctx = layer.getContext("2d")!;
+    const x = layer.offsetWidth * (0.15 + Math.random() * 0.7);
+    const y = layer.offsetHeight * (0.18 + Math.random() * 0.64);
+    const scale = STICKER.size / 24;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(((Math.random() * 2 - 1) * STICKER.tilt * Math.PI) / 180);
+    ctx.scale(scale, scale);
+    ctx.translate(-12, -12);
+    // Die Strichstärke wird mitskaliert. Darum teile ich sie durch scale, dann ist sie auf dem Blatt so dick wie der Stift.
+    ctx.lineWidth = PLANE.line / scale;
+    ctx.stroke(new Path2D(path));
+    ctx.restore();
+    if (!drawn) setDrawn(true);
+  }
+
   // Ich ziehe einen Strich vom letzten zum aktuellen Punkt. offsetX/offsetY liegen schon im Koordinatensystem des Blatts,
   // auch wenn es leicht schräg liegt.
   function draw(event: ReactPointerEvent<HTMLCanvasElement>) {
@@ -551,8 +626,9 @@ function DoodlePlane() {
     const flight = stage.current;
     if (!sheet || !layer || !flight || flying || !drawn) return;
     setFlying(true);
-    // Steht die Bewegung still, überspringe ich Falten und Flug und lasse nur das neue Blatt erscheinen.
-    const blob = still ? null : await foldAndFly(sheet, layer, flight);
+    // Steht die Bewegung still, überspringe ich Falten und Flug, fotografiere das flache Blatt und lasse das neue Blatt erscheinen.
+    const blob = still ? await flatShot(layer) : await foldAndFly(sheet, layer, flight);
+    setMailed(false);
     // Ich lasse die Vorschau mit „Flieger teilen“ nur ein paar Sekunden stehen, dann verschwindet sie von selbst.
     clearTimeout(shareTimer.current);
     if (blob) {
@@ -596,31 +672,49 @@ function DoodlePlane() {
 
   return (
     <div className="doodle-spot">
-      <div ref={paper} className="doodle-paper" style={{ backgroundImage: `url(${paperImage})` }}>
-        <canvas
-          ref={canvas}
-          className="doodle-canvas"
-          aria-label={translate("Hinterlass mir ein Doodle", language)}
-          onPointerDown={(event) => {
-            if (event.button !== 0 || flying) return;
-            event.currentTarget.setPointerCapture(event.pointerId);
-            last.current = null;
-            draw(event);
-          }}
-          onPointerMove={(event) => {
-            // Ich zeichne nur, solange Taste oder Finger unten sind (last ist dann gesetzt).
-            if (flying || last.current === null) return;
-            draw(event);
-          }}
-          onPointerUp={() => (last.current = null)}
-          onPointerCancel={() => (last.current = null)}
-        />
-        {/* Ich lege den Hinweis grau auf das leere Blatt. Beim ersten Strich verschwindet er. */}
-        {!drawn && (
-          <p className="doodle-hint" aria-live="polite">
-            <T>{thanks ? "Danke für dein Doodle!" : "Hinterlass mir ein Doodle"}</T>
-          </p>
-        )}
+      {/* Die Hülle hält Blatt und Sticker zusammen. Die Sticker hängen links daneben, das Blatt bleibt so in der Mitte. */}
+      <div className="doodle-sheet">
+        <div className="doodle-stickers">
+          {STICKERS.map((sticker) => (
+            <button
+              key={sticker.name}
+              type="button"
+              onClick={() => stamp(sticker.path)}
+              disabled={flying}
+              aria-label={translate(`${sticker.name} aufs Blatt malen`, language)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={sticker.path} />
+              </svg>
+            </button>
+          ))}
+        </div>
+        <div ref={paper} className="doodle-paper" style={{ backgroundImage: `url(${paperImage})` }}>
+          <canvas
+            ref={canvas}
+            className="doodle-canvas"
+            aria-label={translate("Hinterlass mir ein Doodle", language)}
+            onPointerDown={(event) => {
+              if (event.button !== 0 || flying) return;
+              event.currentTarget.setPointerCapture(event.pointerId);
+              last.current = null;
+              draw(event);
+            }}
+            onPointerMove={(event) => {
+              // Ich zeichne nur, solange Taste oder Finger unten sind (last ist dann gesetzt).
+              if (flying || last.current === null) return;
+              draw(event);
+            }}
+            onPointerUp={() => (last.current = null)}
+            onPointerCancel={() => (last.current = null)}
+          />
+          {/* Ich lege den Hinweis grau auf das leere Blatt. Beim ersten Strich verschwindet er. */}
+          {!drawn && (
+            <p className="doodle-hint" aria-live="polite">
+              <T>{thanks ? "Danke für dein Doodle!" : "Hinterlass mir ein Doodle"}</T>
+            </p>
+          )}
+        </div>
       </div>
       <div className="doodle-actions">
         <button type="button" onClick={fly} disabled={!drawn || flying}>
@@ -637,7 +731,24 @@ function DoodlePlane() {
           <button type="button" onClick={share}>
             <T>Flieger teilen</T>
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              mailPlane(shot.url, language);
+              setMailed(true);
+              // Solange man gerade mailt, soll die Vorschau nicht verschwinden. Ich starte die Zeit neu.
+              clearTimeout(shareTimer.current);
+              shareTimer.current = window.setTimeout(() => setShot(null), PLANE.share);
+            }}
+          >
+            <T>senden an anni</T>
+          </button>
         </div>
+      )}
+      {shot && mailed && (
+        <p className="doodle-mail-note" aria-live="polite">
+          <T>Dein Mailprogramm öffnet sich. Häng einfach papierflieger.png aus deinen Downloads an.</T>
+        </p>
       )}
       {/* Ich lege die 3D-Bühne für Falten und Flug mit createPortal direkt in den body über das ganze Fenster. Läge sie im Abschnitt,
           würde ein transform eines Elternelements position: fixed aushebeln. */}

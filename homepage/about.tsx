@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import { usePreferences, translate, T } from "../shared/language";
+import { setStyle, forgetStyles } from "../shared/style-cache";
 
 // ---------- Über mich: Text färbt sich beim Scrollen ----------
 
@@ -52,7 +53,7 @@ export function AboutReveal() {
         // Ich setze ink auf 1 = ganz schwarz oder 0 = noch grau. Kurz vor der Kante liegen die Wörter im weichen Übergang.
         const ink = Math.min(1, Math.max(0, (edge - i) / REVEAL.soft));
         const shade = Math.round(REVEAL.gray * (1 - ink));
-        span.style.color = `rgb(${shade} ${shade} ${shade})`;
+        setStyle(span, "color", `rgb(${shade} ${shade} ${shade})`);
       });
       // Während der Text schwarz wird, tauchen die Hobbys nacheinander auf: Jeder kommt groß und
       // durchsichtig von oben und wird auf die Fläche gedrückt, bis er in normaler Größe liegt.
@@ -64,10 +65,10 @@ export function AboutReveal() {
         const t = Math.min(1, Math.max(0, (progress - start) / REVEAL.stickTime));
         // Ich quadriere t (ease-in): erst langsam, dann schnell aufdrücken, wie mit dem Daumen.
         const press = t * t;
-        tag.style.transform = `scale(${(1 + REVEAL.pop * (1 - press)).toFixed(3)})`;
-        tag.style.opacity = Math.min(1, t * 2.5).toFixed(3);
+        setStyle(tag, "transform", `scale(${(1 + REVEAL.pop * (1 - press)).toFixed(3)})`);
+        setStyle(tag, "opacity", Math.min(1, t * 2.5).toFixed(2));
         // Noch nicht aufgetauchte Hobbys verstecke ich ganz, damit man sie nicht anfassen kann.
-        tag.style.visibility = t > 0 ? "" : "hidden";
+        setStyle(tag, "visibility", t > 0 ? "visible" : "hidden");
       });
     }
 
@@ -84,11 +85,15 @@ export function AboutReveal() {
       window.removeEventListener("resize", schedule);
       // Ich lösche die Farben und das Auftauchen, die ich direkt an die Elemente geschrieben habe.
       // Sonst würden sie im ruhigen Modus die Regeln aus style.css überdecken.
-      spans.forEach((span) => (span.style.color = ""));
+      spans.forEach((span) => {
+        span.style.color = "";
+        forgetStyles(span);
+      });
       tags.forEach((tag) => {
         tag.style.transform = "";
         tag.style.opacity = "";
         tag.style.visibility = "";
+        forgetStyles(tag);
       });
     };
     // Nach einem Sprachwechsel gibt es neue Wörter, also hänge ich den Effekt an language und färbe neu. Genauso bei still.
@@ -164,6 +169,11 @@ function HobbyOrbit() {
     let frame = 0;
     let before = performance.now();
     let visible = false;
+    // Die gemessenen Größen (siehe draw). null heißt: neu messen.
+    let sizes: { cx: number; cy: number; halfW: number; halfH: number; items: { w: number; h: number }[] } | null = null;
+    // Ändert sich die Größe der Szene, des Texts oder eines Hobbys (Fenster, Sprache, Schriftgröße), messe ich neu.
+    const measure = new ResizeObserver(() => (sizes = null));
+    [scene, text, ...els].forEach((node) => measure.observe(node));
 
     // Fährt der Zeiger über ein Hobby, halte ich es an. Verlässt er es, läuft es weiter.
     const enter = els.map((_, i) => () => (state[i].paused = true));
@@ -178,17 +188,24 @@ function HobbyOrbit() {
     function draw(now: number) {
       const seconds = Math.min(0.1, (now - before) / 1000);
       before = now;
-      // Ich messe einmal pro Bild: die Mitte der Szene und die halbe Breite und Höhe des Texts.
-      const cx = scene!.clientWidth / 2;
-      const cy = scene!.clientHeight / 2;
-      const halfW = text!.offsetWidth / 2;
-      const halfH = text!.offsetHeight / 2;
+      // Ich messe zuerst alles und schreibe danach. Würde ich abwechselnd messen und schreiben, müsste der Browser
+      // nach jedem Schreiben das Layout neu rechnen, bevor er die nächste Größe liefern kann (12-mal pro Bild).
+      // Die Größen ändern sich nur bei neuer Fenstergröße oder Sprache, darum merke ich sie mir in sizes.
+      if (!sizes) {
+        sizes = {
+          cx: scene!.clientWidth / 2,
+          cy: scene!.clientHeight / 2,
+          halfW: text!.offsetWidth / 2,
+          halfH: text!.offsetHeight / 2,
+          items: els.map((el) => ({ w: el.offsetWidth / 2, h: el.offsetHeight / 2 })),
+        };
+      }
+      const { cx, cy, halfW, halfH } = sizes;
       els.forEach((el, i) => {
         const item = state[i];
         const ring = ORBIT.rings[item.ring];
         if (!still && !item.paused) item.angle += ring.dir * (seconds / ring.round) * Math.PI * 2;
-        const w = el.offsetWidth / 2;
-        const h = el.offsetHeight / 2;
+        const { w, h } = sizes!.items[i];
         // Ich lege die Ellipse um den Text, aber nie so weit, dass ein Hobby aus der Szene ragt.
         const rx = Math.min(cx - w - ORBIT.edge, halfW + ring.gapX);
         // Passt das Wort seitlich nicht neben den Text (Handy), strecke ich die Bahn in die Höhe (tall).
@@ -197,11 +214,12 @@ function HobbyOrbit() {
         // Mit cos und sin mache ich aus dem Winkel einen Punkt auf der Ellipse.
         const x = Math.cos(item.angle) * rx;
         const y = Math.sin(item.angle) * ry;
-        el.style.translate = `${(cx + x - w).toFixed(1)}px ${(cy + y - h).toFixed(1)}px`;
+        setStyle(el, "translate", `${(cx + x - w).toFixed(1)}px ${(cy + y - h).toFixed(1)}px`);
         // Überlappt das Hobby den Text, blende ich es weich auf fast durchsichtig. Jedes Bild gehe ich 12 % des Wegs zum Zielwert.
         const behind = Math.abs(x) < halfW + w && Math.abs(y) < halfH + h;
         item.fade += ((behind ? ORBIT.hidden : 1) - item.fade) * 0.12;
-        el.style.setProperty("--orbit-fade", item.fade.toFixed(3));
+        // Zwei Nachkommastellen reichen fürs Auge. Ist das Hobby fertig eingeblendet, schreibe ich so gar nichts mehr.
+        setStyle(el, "--orbit-fade", item.fade.toFixed(2));
       });
       frame = visible && !still ? requestAnimationFrame(draw) : 0;
     }
@@ -221,6 +239,7 @@ function HobbyOrbit() {
     return () => {
       cancelAnimationFrame(frame);
       watcher.disconnect();
+      measure.disconnect();
       window.removeEventListener("resize", redraw);
       els.forEach((el, i) => {
         el.removeEventListener("pointerenter", enter[i]);

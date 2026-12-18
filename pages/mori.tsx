@@ -137,10 +137,12 @@ export function MoriPage({ project }: { project: Project }) {
       </div>
       {/* Der Wasser-Filter für den Titel: feTurbulence erzeugt weiches Rauschen, feDisplacementMap verschiebt die Schrift darum.
           Nur wenn Bewegung erlaubt ist, ändert animate die Feinheit des Rauschens, dann wabert der Titel.
-          Die CSS-Regel für „Bewegung aus“ hält SVG-Animationen nicht an, darum lasse ich animate dann ganz weg. */}
+          Die CSS-Regel für „Bewegung aus“ hält SVG-Animationen nicht an, darum lasse ich animate dann ganz weg.
+          numOctaves={1}: nur eine Lage Rauschen. Eine zweite brächte feinere Wellen, kostet aber in jedem Bild doppelt so viel,
+          und bei so leichtem Verschieben (scale 5) sieht man den Unterschied kaum. */}
       <svg className="mori-filter" aria-hidden="true">
         <filter id="mori-water" x="-10%" y="-20%" width="120%" height="140%" colorInterpolationFilters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.010 0.028" numOctaves={2} seed={7} result="noise">
+          <feTurbulence type="fractalNoise" baseFrequency="0.010 0.028" numOctaves={1} seed={7} result="noise">
             {!still && (
               <animate
                 attributeName="baseFrequency"

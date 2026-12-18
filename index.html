@@ -16,9 +16,10 @@
       // Genauso setze ich die gespeicherte Schriftgröße von – und + gleich am Anfang, damit der Text beim Laden nicht springt.
       const textScale = localStorage.getItem("textScale");
       if (textScale) document.documentElement.style.setProperty("--text-scale", textScale);
-      // Und ich setze, ob die Bewegung stillsteht: meine gespeicherte Wahl, sonst die Einstellung „Bewegung reduzieren“ des Geräts.
-      const motion = localStorage.getItem("motion") ?? (matchMedia("(prefers-reduced-motion: reduce)").matches ? "off" : "on");
-      document.documentElement.dataset.motion = motion;
+      // Und ich setze, ob die Bewegung stillsteht: nach der Einstellung „Bewegung reduzieren“ des Geräts.
+      // Früher gab es dafür einen Knopf, der seine Wahl gespeichert hat. Die alte Wahl lösche ich, sonst bliebe sie für immer hängen.
+      localStorage.removeItem("motion");
+      document.documentElement.dataset.motion = matchMedia("(prefers-reduced-motion: reduce)").matches ? "off" : "on";
     </script>
     <!-- Ich hinterlege eine Kurzbeschreibung für Vorschauen und Suchmaschinen. -->
     <meta

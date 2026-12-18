@@ -1,7 +1,8 @@
 // Mein Projekt „mori“ (früher brainly): Texte, Links und Bild. Die Reihenfolge aller Projekte lege ich in all.ts fest.
 // Die Detailseite von mori sieht anders aus als die anderen: Sie liegt in pages/mori.tsx.
 import type { Project } from "./all";
-import moriImage from "../assets/mori.jpg";
+// Das Bild ist ein Zettel vom Abreißblock mit einem Sudoku darauf, halb ausgefüllt, wie in mori.
+import moriImage from "../assets/mori-sudoku.jpg";
 
 // Ich trage hier alle Felder ein, die interface Project in all.ts verlangt. Die Texte übersetzt shared/language.tsx.
 export const mori: Project = {
